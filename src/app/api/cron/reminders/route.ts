@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/server/db";
 import { runDigests, runReminders } from "@/server/tasks/notifications";
 import { discoverForAll } from "@/server/jobs/discover";
+import { scholarshipsDaily } from "@/server/scholarships/discover";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
  * with the header `Authorization: Bearer <CRON_SECRET>`. vercel.json also runs
  * it once a day as a fallback, which is enough for the digest.
  *
- * It also runs daily job discovery (Hobby plans allow only two cron jobs). Each
+ * It also runs daily job and scholarship discovery (plus scholarship deadline reminders) (Hobby plans allow only two cron jobs). Each
  * user is searched at most once every 20 hours, so frequent calls are cheap.
  */
 export async function GET(req: NextRequest) {
@@ -25,5 +26,6 @@ export async function GET(req: NextRequest) {
   const reminders = await runReminders(db, now);
   const digests = await runDigests(db, now);
   const jobs = await discoverForAll(db, started + 55_000).catch((e: Error) => ({ error: e.message }));
-  return NextResponse.json({ ok: true, reminders, digests, jobs });
+  const scholarships = await scholarshipsDaily(db, started + 55_000).catch((e: Error) => ({ error: e.message }));
+  return NextResponse.json({ ok: true, reminders, digests, jobs, scholarships });
 }

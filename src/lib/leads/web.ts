@@ -29,7 +29,15 @@ export function isSkippedDomain(host: string) {
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", "#39": "'", "#64": "@", "#x40": "@", "#46": ".", "#x2e": "." };
-export const decodeEntities = (s: string) => s.replace(/&(#?x?[0-9a-z]+);/gi, (m, e: string) => ENTITIES[e.toLowerCase()] ?? m);
+const NAMED: Record<string, string> = { ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", hellip: "…", pound: "£", euro: "€", copy: "©" };
+export const decodeEntities = (s: string) =>
+  s.replace(/&(#?x?[0-9a-z]+);/gi, (m, e: string) => {
+    const k = e.toLowerCase();
+    if (ENTITIES[k]) return ENTITIES[k];
+    if (NAMED[k]) return NAMED[k];
+    const code = k.startsWith("#x") ? parseInt(k.slice(2), 16) : k.startsWith("#") ? parseInt(k.slice(1), 10) : NaN;
+    return Number.isFinite(code) && code > 31 && code < 0x110000 ? String.fromCodePoint(code) : m;
+  });
 
 /** Visible text of a page (scripts, styles and markup removed). */
 export function htmlToText(html: string, max = 20_000) {
