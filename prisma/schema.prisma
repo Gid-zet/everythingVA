@@ -40,12 +40,15 @@ model User {
   pushSubscriptions    PushSubscription[]
   notificationSettings NotificationSettings?
 
-  leads          Lead[]
-  leadProfile    LeadProfile?
-  leadForms      LeadForm[]
-  jobs           JobApplication[]
-  jobProfile     JobProfile?
-  jobDiscoveries JobDiscovery[]
+  leads              Lead[]
+  leadProfile        LeadProfile?
+  leadForms          LeadForm[]
+  jobs               JobApplication[]
+  jobProfile         JobProfile?
+  jobDiscoveries     JobDiscovery[]
+  scholarshipProfile ScholarshipProfile?
+  scholarships       Scholarship[]
+  scholarshipEssays  ScholarshipEssay[]
 }
 
 enum Role {
@@ -1377,4 +1380,116 @@ model JobDiscovery {
 
   @@unique([userId, url])
   @@index([userId, status, createdAt])
+}
+
+// ── Scholarships ───────────────────────────────────────────────────────────
+// Profile match score + reusable essays (Going Merry), combined filters
+// (Bold.org), deadline validation and expired-offer removal (ScholarScope),
+// deadline tracking (ScholarTrack), AI essay drafting (ScholarLens).
+
+/// Who the user is, for matching and essays.
+model ScholarshipProfile {
+  userId           String    @id
+  /// CV, achievements, goals: the only source of facts for essays
+  background       String    @db.Text
+  nationality      String?
+  residence        String?
+  /// bachelors | masters | phd | short course | fellowship | ...
+  levels           String[]
+  fields           String[]
+  studyCountries   String[]
+  fullFundingOnly  Boolean   @default(false)
+  discoverEnabled  Boolean   @default(true)
+  discoverDay      String?
+  discoverRuns     Int       @default(0)
+  lastDiscoveredAt DateTime?
+  updatedAt        DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum ScholarshipStage {
+  found
+  saved
+  preparing
+  applied
+  shortlisted
+  awarded
+  rejected
+  withdrawn
+  dismissed
+}
+
+model Scholarship {
+  id                 String           @id @default(cuid())
+  userId             String
+  url                String
+  source             String
+  title              String
+  provider           String?
+  amount             String?
+  /// Full | Partial
+  funding            String?
+  levels             String[]
+  fields             String[]
+  hostCountries      String[]
+  eligibility        String?          @db.Text
+  deadline           DateTime?
+  /// "Rolling", "Varies by university", ... when there is no single date
+  deadlineNote       String?
+  summary            String?          @db.Text
+  description        String?          @db.Text
+  /// [{ text, done }]
+  requirements       Json?
+  essayPrompts       String[]
+  stage              ScholarshipStage @default(found)
+  matchScore         Int?
+  /// yes | no | unclear
+  eligible           String?
+  matchSummary       String?          @db.Text
+  appliedAt          DateTime?
+  deadlineRemindedAt DateTime?
+  notes              String?          @db.Text
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  essays   ScholarshipEssay[]
+  activity ScholarshipActivity[]
+
+  @@unique([userId, url])
+  @@index([userId, stage])
+  @@index([userId, deadline])
+}
+
+/// Essay library: written for one scholarship, reusable for others.
+model ScholarshipEssay {
+  id            String   @id @default(cuid())
+  userId        String
+  scholarshipId String?
+  /// personal_statement | motivation_letter | essay | recommendation_request
+  kind          String
+  title         String
+  prompt        String?  @db.Text
+  content       String   @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scholarship Scholarship? @relation(fields: [scholarshipId], references: [id], onDelete: SetNull)
+
+  @@index([userId, updatedAt])
+  @@index([scholarshipId])
+}
+
+model ScholarshipActivity {
+  id            String   @id @default(cuid())
+  scholarshipId String
+  action        String
+  summary       String
+  createdAt     DateTime @default(now())
+
+  scholarship Scholarship @relation(fields: [scholarshipId], references: [id], onDelete: Cascade)
+
+  @@index([scholarshipId, createdAt])
 }

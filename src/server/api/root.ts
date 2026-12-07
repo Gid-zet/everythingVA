@@ -9,6 +9,7 @@ import { procurementRouter } from "./routers/procurement";
 import { tasksRouter } from "./routers/tasks";
 import { leadsRouter } from "./routers/leads";
 import { jobsRouter } from "./routers/jobs";
+import { scholarshipsRouter } from "./routers/scholarships";
 
 /**
  * This is the primary router for your server.
@@ -26,6 +27,7 @@ export const appRouter = createTRPCRouter({
   tasks: tasksRouter,
   leads: leadsRouter,
   jobs: jobsRouter,
+  scholarships: scholarshipsRouter,
 });
 
 // export type definition of API

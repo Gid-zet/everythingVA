@@ -13,7 +13,7 @@ import {
   Trash2,
   MailMinus,
   Star,
-  ShieldAlert, Briefcase, Landmark, ListTodo, Magnet } from "lucide-react";
+  ShieldAlert, Briefcase, GraduationCap, Landmark, ListTodo, Magnet } from "lucide-react";
 
 import { useLocalStorage } from "usehooks-ts";
 import { api } from "@/trpc/react";
@@ -59,6 +59,7 @@ const SideBar = ({ isCollapsed }: Props) => {
           { title: "Procurement", icon: Landmark, active: false, href: "/procurement" },
           { title: "Leads", icon: Magnet, active: false, href: "/leads" },
           { title: "Jobs", icon: Briefcase, active: false, href: "/jobs" },
+          { title: "Scholarships", icon: GraduationCap, active: false, href: "/scholarships" },
           {
             title: "Accounts",
             tab: "accounts",
