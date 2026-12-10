@@ -95,7 +95,7 @@ export const QuickAdd = React.forwardRef<
   if (parsed?.estimateMinutes) chips.push({ icon: Clock, label: formatEstimate(parsed.estimateMinutes) });
 
   return (
-    <div className={cn("rounded-xl border bg-card shadow-sm transition-shadow focus-within:border-foreground/25 focus-within:shadow-md", compact && "shadow-none")}>
+    <div className={cn("rounded-xl border bg-card shadow-xs transition-shadow focus-within:border-foreground/25 focus-within:shadow-md", compact && "shadow-none")}>
       <div className="flex items-center gap-2.5 px-3">
         <Plus className="size-4 shrink-0 text-muted-foreground" />
         <div className="relative min-w-0 flex-1">
@@ -118,7 +118,7 @@ export const QuickAdd = React.forwardRef<
               }
             }}
             placeholder={placeholder ?? "Add a task: “Call Dana tomorrow 3pm p1 #Clients @phone”"}
-            className={cn("relative w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground", compact ? "py-2" : "py-3")}
+            className={cn("relative w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground", compact ? "py-2" : "py-3")}
             aria-label="New task"
           />
         </div>

@@ -198,11 +198,11 @@ const PillNav: React.FC<PillNavProps> = ({
     if (hamburger) {
       const lines = hamburger.querySelectorAll(".hamburger-line");
       if (newState) {
-        gsap.to(lines[0], { rotation: 45, y: 3, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: -45, y: -3, duration: 0.3, ease });
+        gsap.to(lines[0]!, { rotation: 45, y: 3, duration: 0.3, ease });
+        gsap.to(lines[1]!, { rotation: -45, y: -3, duration: 0.3, ease });
       } else {
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.3, ease });
+        gsap.to(lines[0]!, { rotation: 0, y: 0, duration: 0.3, ease });
+        gsap.to(lines[1]!, { rotation: 0, y: 0, duration: 0.3, ease });
       }
     }
 
@@ -261,7 +261,7 @@ const PillNav: React.FC<PillNavProps> = ({
   } as React.CSSProperties;
 
   return (
-    <div className="absolute left-0 top-[1em] z-[1000] w-full md:left-auto md:w-auto">
+    <div className="absolute left-0 top-[1em] z-1000 w-full md:left-auto md:w-auto">
       <nav
         className={`box-border flex w-full items-center justify-between px-4 md:w-max md:justify-start md:px-0 ${className}`}
         aria-label="Primary"
@@ -269,7 +269,7 @@ const PillNav: React.FC<PillNavProps> = ({
       >
         {isRouterLink(items?.[0]?.href) ? (
           <Link
-            href={items[0].href}
+            href={items[0]!.href}
             aria-label="Home"
             onMouseEnter={handleLogoEnter}
             role="menuitem"
@@ -340,7 +340,7 @@ const PillNav: React.FC<PillNavProps> = ({
               const PillContent = (
                 <>
                   <span
-                    className="hover-circle pointer-events-none absolute bottom-0 left-1/2 z-[1] block rounded-full"
+                    className="hover-circle pointer-events-none absolute bottom-0 left-1/2 z-1 block rounded-full"
                     style={{
                       background: "var(--base, #000)",
                       willChange: "transform",
@@ -350,15 +350,15 @@ const PillNav: React.FC<PillNavProps> = ({
                       circleRefs.current[i] = el;
                     }}
                   />
-                  <span className="label-stack relative z-[2] inline-block leading-[1]">
+                  <span className="label-stack relative z-2 inline-block leading-none">
                     <span
-                      className="pill-label relative z-[2] inline-block leading-[1]"
+                      className="pill-label relative z-2 inline-block leading-none"
                       style={{ willChange: "transform" }}
                     >
                       {item.label}
                     </span>
                     <span
-                      className="pill-label-hover absolute left-0 top-0 z-[3] inline-block"
+                      className="pill-label-hover absolute left-0 top-0 z-3 inline-block"
                       style={{
                         color: "var(--hover-text, #fff)",
                         willChange: "transform, opacity",
@@ -370,7 +370,7 @@ const PillNav: React.FC<PillNavProps> = ({
                   </span>
                   {isActive && (
                     <span
-                      className="absolute -bottom-[6px] left-1/2 z-[4] h-3 w-3 -translate-x-1/2 rounded-full"
+                      className="absolute bottom-[-6px] left-1/2 z-4 h-3 w-3 -translate-x-1/2 rounded-full"
                       style={{ background: "var(--base, #000)" }}
                       aria-hidden="true"
                     />
@@ -379,7 +379,7 @@ const PillNav: React.FC<PillNavProps> = ({
               );
 
               const basePillClasses =
-                "relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-[16px] leading-[0] uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0";
+                "relative overflow-hidden inline-flex items-center justify-center h-full no-underline rounded-full box-border font-semibold text-[16px] leading-0 uppercase tracking-[0.2px] whitespace-nowrap cursor-pointer px-0";
 
               return (
                 <li key={item.href} role="none" className="flex h-full">
@@ -427,11 +427,11 @@ const PillNav: React.FC<PillNavProps> = ({
           }}
         >
           <span
-            className="hamburger-line duration-[10ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] h-0.5 w-4 origin-center rounded transition-all"
+            className="hamburger-line duration-10 ease-[cubic-bezier(0.25,0.1,0.25,1)] h-0.5 w-4 origin-center rounded transition-all"
             style={{ background: "var(--pill-bg, #fff)" }}
           />
           <span
-            className="hamburger-line duration-[10ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] h-0.5 w-4 origin-center rounded transition-all"
+            className="hamburger-line duration-10 ease-[cubic-bezier(0.25,0.1,0.25,1)] h-0.5 w-4 origin-center rounded transition-all"
             style={{ background: "var(--pill-bg, #fff)" }}
           />
         </button>
@@ -439,7 +439,7 @@ const PillNav: React.FC<PillNavProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className="absolute left-4 right-4 top-[3em] z-[998] origin-top rounded-[27px] shadow-[0_8px_32px_rgba(0,0,0,0.12)] md:hidden"
+        className="absolute left-4 right-4 top-[3em] z-998 origin-top rounded-[27px] shadow-[0_8px_32px_rgba(0,0,0,0.12)] md:hidden"
         style={{
           ...cssVars,
           background: "var(--base, #f0f0f0)",

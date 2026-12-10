@@ -37,7 +37,7 @@ export default function SidebarFooter({ isCollapsed }: { isCollapsed: boolean })
         {process.env.NODE_ENV === "development" && <WebhookDebugger />}
         <ModeToggle />
         <LogoutLink
-          className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground"
+          className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
           aria-label="Log out"
           title="Log out"
         >

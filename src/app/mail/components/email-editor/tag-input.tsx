@@ -26,7 +26,7 @@ const TagInput: React.FC<TagInputProps> = ({ suggestions, defaultValues = [], la
 
     return <div className="border rounded-md flex items-center">
         <span className='ml-3 text-sm text-gray-500'>{label}</span>
-        <Select
+        <Select<{ label: React.ReactNode, value: string }, true>
             value={value}
             // @ts-ignore
             onChange={onChange}
@@ -45,10 +45,10 @@ const TagInput: React.FC<TagInputProps> = ({ suggestions, defaultValues = [], la
             }) : options}
             classNames={{
                 control: () => {
-                    return '!border-none !outline-none !ring-0 !shadow-none focus:border-none focus:outline-none focus:ring-0 focus:shadow-none dark:bg-transparent'
+                    return 'border-none! outline-hidden! ring-0! shadow-none! focus:border-none focus:outline-hidden focus:ring-0 focus:shadow-none dark:bg-transparent'
                 },
                 multiValue: () => {
-                    return 'dark:!bg-gray-700'
+                    return 'dark:bg-gray-700!'
                 },
                 multiValueLabel: () => {
                     return 'dark:text-white dark:bg-gray-700 rounded-md'

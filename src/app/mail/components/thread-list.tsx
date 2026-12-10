@@ -135,7 +135,7 @@ export function ThreadList() {
       <div className="pb-6">
         {groups.map((group) => (
           <section key={group.key}>
-            <div className="sticky top-0 z-10 bg-background/85 px-4 pb-1.5 pt-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70 backdrop-blur">
+            <div className="sticky top-0 z-10 bg-background/85 px-4 pb-1.5 pt-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70 backdrop-blur-sm">
               {group.label}
             </div>
             <ul className="px-2">
@@ -165,7 +165,7 @@ export function ThreadList() {
                       }}
                       aria-selected={isSelected}
                       className={cn(
-                        "group/row relative flex cursor-pointer gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors",
+                        "group/row relative flex cursor-pointer gap-3 rounded-xl px-3 py-2.5 outline-hidden transition-colors",
                         "hover:bg-foreground/[0.035] focus-visible:ring-2 focus-visible:ring-ring",
                         isSelected &&
                           "bg-brand-soft hover:bg-brand-soft dark:bg-brand-soft",
@@ -249,7 +249,7 @@ export function ThreadList() {
                       </div>
 
                       {/* Hover quick actions */}
-                      <div className="absolute right-2.5 top-2 hidden items-center gap-0.5 rounded-lg border bg-background p-0.5 shadow-sm group-hover/row:flex">
+                      <div className="absolute right-2.5 top-2 hidden items-center gap-0.5 rounded-lg border bg-background p-0.5 shadow-xs group-hover/row:flex">
                         {mode === "active" && (
                           <RowAction
                             label="Archive (E)"
@@ -333,7 +333,7 @@ function RowAction({
         onClick();
       }}
       className={cn(
-        "flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.05]",
+        "flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5",
         destructive ? "hover:text-destructive" : "hover:text-foreground",
       )}
       aria-label={label}

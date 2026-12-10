@@ -38,7 +38,7 @@ function Confetti({ onDone }: { onDone: () => void }) {
     [],
   );
   return createPortal(
-    <div className="pointer-events-none fixed inset-0 z-[100] overflow-hidden" aria-hidden>
+    <div className="pointer-events-none fixed inset-0 z-100 overflow-hidden" aria-hidden>
       {pieces.map((p, i) => (
         <span
           key={i}

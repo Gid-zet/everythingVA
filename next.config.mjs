@@ -1,10 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // The Image Optimization API (/_next/image) has unpatched remote-code-
-    // execution and DoS advisories in Next 14 (fixed only in 15.5.28+). The app
-    // uses next/image for a few landing-page images, so serve them as-is and
-    // keep the endpoint off until the Next upgrade.
+    // Kept off: the Image Optimization API had RCE/DoS advisories in Next 14
+    // (fixed in 15.5.28+, which this app now runs). It can be re-enabled, but
+    // the few landing-page images are fine served as-is and it saves quota.
     unoptimized: true,
     remotePatterns: [
       {

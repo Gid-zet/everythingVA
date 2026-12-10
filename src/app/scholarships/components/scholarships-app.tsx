@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { Bookmark, CalendarClock, Columns3, ExternalLink, FileText, GraduationCap, ListTodo, Loader2, Mail, Plus, Radar, Search, Settings2, Sparkles, UserRound, X } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { cn } from "@/lib/utils";
 import { TasksHeader } from "@/app/tasks/components/tasks-header";
 import { MatchRing } from "@/app/jobs/components/jobs-app";
@@ -107,12 +108,14 @@ export function ScholarshipsApp({ store }: { store: ScholarshipsStore }) {
             ]}
             actions={
               <div className="flex shrink-0 items-center gap-2">
-                <button onClick={() => setDialog("add")} className="hidden items-center gap-1.5 rounded-xl bg-card px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted sm:flex">
-                  <Plus className="size-4" /> Add
-                </button>
-                <button onClick={() => setView({ kind: "discover" })} className="flex items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-[13px] font-semibold text-background hover:opacity-90">
-                  <Radar className="size-4" /> Discover
-                </button>
+                <span className="hidden sm:block">
+                  <GlassButton material="tinted" size="sm" onClick={() => setDialog("add")} icon={<Plus />} iconPosition="start" className="bg-card text-foreground ring-1 ring-border">
+                    Add
+                  </GlassButton>
+                </span>
+                <GlassButton material="tinted" size="sm" onClick={() => setView({ kind: "discover" })} icon={<Radar />} iconPosition="start" className="bg-foreground text-background">
+                  Discover
+                </GlassButton>
               </div>
             }
           >
@@ -150,7 +153,7 @@ export function ScholarshipsApp({ store }: { store: ScholarshipsStore }) {
             <div className="space-y-3">
               <div className="rounded-2xl bg-card p-4 ring-1 ring-border">
                 <div className="flex flex-wrap items-start gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-sky-500 text-white">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-sky-500 text-white">
                     <GraduationCap className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -181,7 +184,7 @@ export function ScholarshipsApp({ store }: { store: ScholarshipsStore }) {
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
                 <div className="relative min-w-[180px] flex-1">
                   <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <input value={filters.q ?? ""} onChange={(e) => setF({ q: e.target.value })} placeholder="Search name, provider, field, country" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-none ring-1 ring-border focus:ring-foreground/30" />
+                  <input value={filters.q ?? ""} onChange={(e) => setF({ q: e.target.value })} placeholder="Search name, provider, field, country" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
                 </div>
                 <select value={filters.level ?? ""} onChange={(e) => setF({ level: e.target.value || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Level">
                   <option value="">Any level</option>
@@ -345,7 +348,7 @@ function Board({ items, now, onOpen, onMove }: { items: Item[]; now: Date; onOpe
                     draggable
                     onDragStart={(e) => (e as unknown as React.DragEvent).dataTransfer.setData("text/scholarship", s.id)}
                     onClick={() => onOpen(s.id)}
-                    className="rounded-xl bg-card p-3 text-left shadow-sm ring-1 ring-border transition hover:-translate-y-0.5 hover:ring-foreground/20"
+                    className="rounded-xl bg-card p-3 text-left shadow-xs ring-1 ring-border transition hover:-translate-y-0.5 hover:ring-foreground/20"
                   >
                     <span className="flex items-start gap-2">
                       <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-semibold leading-snug">{s.title}</span>

@@ -10,7 +10,7 @@ import { ESSAY_KINDS, STAGES, type Item, type Requirement, type ScholarshipsStor
 import { DeadlinePill } from "./scholarships-app";
 import { EssayEditor } from "./dialogs";
 
-const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const daysAgo = (d: Date | string) => {
@@ -257,7 +257,7 @@ export function ScholarshipSheet({ store, item, onClose, onNeedProfile }: { stor
               <ol className="space-y-2.5 border-l pl-4">
                 {detail.activity.map((a) => (
                   <li key={a.id} className="relative text-[12px]">
-                    <span className="absolute -left-[21px] top-1 size-2 rounded-full bg-muted-foreground/40 ring-2 ring-background" />
+                    <span className="absolute left-[-21px] top-1 size-2 rounded-full bg-muted-foreground/40 ring-2 ring-background" />
                     {a.summary} <span className="text-muted-foreground">{daysAgo(a.createdAt)}</span>
                   </li>
                 ))}

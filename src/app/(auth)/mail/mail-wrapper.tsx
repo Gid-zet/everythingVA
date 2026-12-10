@@ -1,9 +1,10 @@
 import { cookies } from "next/headers";
 import MailPageClient from "./mail-page-client";
 
-export default function MailWrapper() {
-  const layout = cookies().get("react-resizable-panels:layout:mail");
-  const collapsed = cookies().get("react-resizable-panels:collapsed");
+export default async function MailWrapper() {
+  const cookieStore = await cookies();
+  const layout = cookieStore.get("react-resizable-panels:layout:mail");
+  const collapsed = cookieStore.get("react-resizable-panels:collapsed");
 
   let defaultLayout: number[] | undefined;
   let defaultCollapsed: boolean | undefined;

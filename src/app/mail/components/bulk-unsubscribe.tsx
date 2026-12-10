@@ -183,7 +183,7 @@ export function BulkUnsubscribe() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter senders"
-            className="h-8 w-full rounded-lg border bg-background pl-8 pr-2 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-8 w-full rounded-lg border bg-background pl-8 pr-2 text-[13px] outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         <div className="flex rounded-lg bg-muted p-0.5">
@@ -194,7 +194,7 @@ export function BulkUnsubscribe() {
               className={cn(
                 "h-7 rounded-md px-2.5 text-xs font-medium capitalize transition-colors",
                 filter === f
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -273,7 +273,7 @@ function SenderRow({
   const canUnsub = !!s.unsubscribe;
 
   return (
-    <li className="group/row flex items-center gap-3 px-4 py-3 transition-colors hover:bg-foreground/[0.025]">
+    <li className="group/row flex items-center gap-3 px-4 py-3 transition-colors hover:bg-foreground/2.5">
       <SenderAvatar name={display} email={s.address} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

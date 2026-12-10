@@ -64,7 +64,7 @@ export function SnoozeMenu({
           <button
             key={o.label}
             onClick={() => pick(o.date)}
-            className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] outline-none transition-colors hover:bg-foreground/[0.05] focus-visible:bg-foreground/[0.05]"
+            className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[13px] outline-hidden transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5"
           >
             <o.icon className="size-4 text-muted-foreground" />
             <span className="font-medium">{o.label}</span>
@@ -85,7 +85,7 @@ export function SnoozeMenu({
               min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
               onChange={(e) => setCustom(e.target.value)}
               className={cn(
-                "h-8 min-w-0 flex-1 rounded-md border bg-background px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "h-8 min-w-0 flex-1 rounded-md border bg-background px-2 text-xs outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               )}
             />
             <Button

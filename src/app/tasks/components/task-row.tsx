@@ -11,7 +11,7 @@ function ProjectPill({ project }: { project: Project }) {
   const hex = PROJECT_COLORS[project.color] ?? PROJECT_COLORS.gray!;
   return (
     <span
-      className="hidden max-w-[9rem] shrink-0 truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold sm:inline"
+      className="hidden max-w-36 shrink-0 truncate rounded-md px-1.5 py-0.5 text-[11px] font-semibold sm:inline"
       style={{ background: `color-mix(in srgb, ${hex} 14%, transparent)`, color: `color-mix(in srgb, ${hex} 80%, hsl(var(--foreground)))` }}
     >
       {project.name}
@@ -34,12 +34,12 @@ function SourcePill({ task }: { task: Task }) {
 
 /** Right-hand time: the due time, or a short date when it isn't today. */
 function When({ task, today }: { task: Task; today: string }) {
-  if (!task.dueDate) return <span className="hidden w-[4.5rem] shrink-0 sm:inline" />;
+  if (!task.dueDate) return <span className="hidden w-18 shrink-0 sm:inline" />;
   const open = task.status !== "done" && task.status !== "canceled";
   const overdue = open && task.dueDate < today;
   const text = task.dueDate === today ? (task.dueTime ? formatTime(task.dueTime) : "Today") : `${task.dueDate === addDays(today, 1) ? "Tomorrow" : formatDue(task.dueDate, today)}${task.dueTime ? ` ${formatTime(task.dueTime)}` : ""}`;
   return (
-    <span className={cn("w-[4.5rem] shrink-0 text-right text-[12px] tabular-nums", overdue ? "font-medium text-[var(--viz-critical)]" : "text-muted-foreground")}>
+    <span className={cn("w-18 shrink-0 text-right text-[12px] tabular-nums", overdue ? "font-medium text-(--viz-critical)" : "text-muted-foreground")}>
       {text}
     </span>
   );
@@ -80,7 +80,7 @@ export function TaskRow({
       }}
       data-task-row
       className={cn(
-        "group flex cursor-pointer items-center gap-3 rounded-xl bg-card px-3 py-2.5 outline-none ring-1 ring-border transition-all hover:-translate-y-px hover:shadow-sm hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring",
+        "group flex cursor-pointer items-center gap-3 rounded-xl bg-card px-3 py-2.5 outline-hidden ring-1 ring-border transition-all hover:-translate-y-px hover:shadow-xs hover:ring-foreground/20 focus-visible:ring-2 focus-visible:ring-ring",
         selected && "ring-2 ring-foreground/40",
         task.id.startsWith("temp-") && "opacity-60",
       )}

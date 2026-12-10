@@ -50,7 +50,7 @@ export default function ActivityPage() {
             const I = l.action === "opportunity.approval" ? Lock : ICON[l.actor];
             return (
               <li key={l.id} className={cn("flex gap-3 px-4 py-3 text-sm transition-colors duration-1000", fresh.has(l.id) && "animate-in fade-in slide-in-from-top-2 bg-orange-500/10")}>
-                <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-sm", TONE[l.actor])}>
+                <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-white shadow-xs", TONE[l.actor])}>
                   <I className="size-3.5" />
                 </span>
                 <div className="min-w-0">

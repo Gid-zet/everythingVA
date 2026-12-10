@@ -1,5 +1,7 @@
 /** @type {import("eslint").Linter.Config} */
 const config = {
+  // The Liquid Glass UI kit is copied verbatim from its registry; never lint or edit it.
+  ignorePatterns: ["src/components/liquid-glass/**"],
   parser: "@typescript-eslint/parser",
   parserOptions: {
     project: true,

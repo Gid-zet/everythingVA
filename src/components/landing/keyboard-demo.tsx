@@ -104,7 +104,7 @@ export function KeyboardDemo() {
 
   return (
     <div ref={ref} className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/4 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-[12px] text-white/50">
           <span>Inbox · {visible.length}</span>
           <span aria-live="polite" className="truncate pl-4 text-white/70">
@@ -124,7 +124,7 @@ export function KeyboardDemo() {
                 <li
                   key={r.id}
                   className={cn(
-                    "relative flex items-center gap-3 border-b border-white/[0.06] px-4 py-3 text-[13px] transition-colors duration-150",
+                    "relative flex items-center gap-3 border-b border-white/6 px-4 py-3 text-[13px] transition-colors duration-150",
                     sel ? "bg-[hsl(var(--brand)/0.22)]" : "",
                   )}
                   onClick={() => setCursor(i)}
@@ -146,13 +146,13 @@ export function KeyboardDemo() {
             key={k.key}
             type="button"
             onClick={() => act(k.key)}
-            className="group flex flex-col items-center gap-1.5 focus-visible:outline-none"
+            className="group flex flex-col items-center gap-1.5 focus-visible:outline-hidden"
             aria-label={`${k.label}: ${k.hint}`}
           >
             <kbd
               className={cn(
                 "inline-flex size-14 items-center justify-center rounded-xl border font-sans text-xl font-semibold text-white transition-all duration-100 sm:size-16 sm:text-2xl",
-                "border-white/15 bg-gradient-to-b from-white/[0.14] to-white/[0.04] shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_-3px_0_rgba(0,0,0,0.35)_inset,0_6px_14px_-6px_rgba(0,0,0,0.6)]",
+                "border-white/15 bg-linear-to-b from-white/[0.14] to-white/4 shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_-3px_0_rgba(0,0,0,0.35)_inset,0_6px_14px_-6px_rgba(0,0,0,0.6)]",
                 "group-focus-visible:ring-2 group-focus-visible:ring-white/60",
                 pressed === k.key &&
                   "translate-y-[2px] border-[hsl(var(--brand)/0.8)] from-[hsl(var(--brand))] to-[hsl(var(--brand)/0.7)] shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_-1px_0_rgba(0,0,0,0.35)_inset,0_0_24px_hsl(var(--brand)/0.6)]",

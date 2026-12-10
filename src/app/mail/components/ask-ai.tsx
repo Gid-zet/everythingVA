@@ -20,7 +20,7 @@ const transitionDebug = {
 };
 const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
     const { accountId } = useSingleAccount()
-    const { input, handleInputChange, handleSubmit, messages, isLoading, error } = useChat({
+    const { input, handleInputChange, setInput, handleSubmit, messages, isLoading, error } = useChat({
         api: "/api/chat",
         body: {
             accountId,
@@ -79,7 +79,7 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                             <motion.div
                                 key={message.id}
                                 layout="position"
-                                className={cn("z-10 mt-1 max-w-[260px] break-words rounded-2xl", {
+                                className={cn("z-10 mt-1 max-w-[260px] wrap-break-word rounded-2xl", {
                                     'self-end rounded-br-md bg-muted text-foreground': message.role === 'user',
                                     'self-start rounded-bl-md bg-brand text-brand-foreground': message.role === 'assistant',
                                 })}
@@ -94,7 +94,7 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                         {isLoading && (
                             <motion.div
                                 layout="position"
-                                className="self-start rounded-2xl rounded-bl-md bg-brand/10 text-brand z-10 mt-1 max-w-[260px] break-words"
+                                className="self-start rounded-2xl rounded-bl-md bg-brand/10 text-brand z-10 mt-1 max-w-[260px] wrap-break-word"
                                 transition={transitionDebug}
                             >
                                 <div className="px-3 py-2 text-[13px] leading-snug">
@@ -127,21 +127,9 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                                     </div>
                                     <div className="h-2"></div>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span onClick={() => handleInputChange({
-                                            target: {
-                                                value: 'What can I ask?'
-                                            }
-                                        })} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>What can I ask?</span>
-                                        <span onClick={() => handleInputChange({
-                                            target: {
-                                                value: 'When is my next flight?'
-                                            }
-                                        })} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next flight?</span>
-                                        <span onClick={() => handleInputChange({
-                                            target: {
-                                                value: 'When is my next meeting?'
-                                            }
-                                        })} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next meeting?</span>
+                                        <span onClick={() => setInput('What can I ask?')} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>What can I ask?</span>
+                                        <span onClick={() => setInput('When is my next flight?')} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next flight?</span>
+                                        <span onClick={() => setInput('When is my next meeting?')} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next meeting?</span>
                                     </div>
                                 </>
                             )}
@@ -153,13 +141,13 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                             type="text"
                             onChange={handleInputChange}
                             value={input}
-                            className="relative h-9 min-w-0 flex-grow rounded-full border bg-muted/40 px-3.5 text-[13px] outline-none transition-shadow placeholder:text-muted-foreground focus-visible:border-brand/40 focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-brand/10"
+                            className="relative h-9 min-w-0 grow rounded-full border bg-muted/40 px-3.5 text-[13px] outline-hidden transition-shadow placeholder:text-muted-foreground focus-visible:border-brand/40 focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-brand/10"
                             placeholder="Ask anything…"
                         />
                         <motion.div
                             key={messages.length}
                             layout="position"
-                            className="pointer-events-none absolute z-10 flex h-9 max-w-[calc(100%-2.75rem)] items-center overflow-hidden break-words rounded-full bg-muted [word-break:break-word]"
+                            className="pointer-events-none absolute z-10 flex h-9 max-w-[calc(100%-2.75rem)] items-center overflow-hidden wrap-break-word rounded-full bg-muted [word-break:break-word]"
                             layoutId={`container-[${messages.length}]`}
                             transition={transitionDebug}
                             initial={{ opacity: 0.6, zIndex: -1 }}
@@ -174,7 +162,7 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                             type="submit"
                             disabled={!accountId || isLoading || !input.trim()}
                             className={cn(
-                                "ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-sm transition-opacity",
+                                "ml-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-xs transition-opacity",
                                 (!accountId || isLoading || !input.trim()) && "opacity-40 cursor-not-allowed"
                             )}
                         >

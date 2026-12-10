@@ -34,7 +34,6 @@ const SearchDisplay = () => {
     try {
       const result = await populateIndex.mutateAsync({
         accountId,
-        skipEmbeddings: false, // Set to true if you want to skip embeddings for faster indexing
       });
       toast.success(`Successfully indexed ${result.indexedCount} emails!`);
       // Retry the search after indexing

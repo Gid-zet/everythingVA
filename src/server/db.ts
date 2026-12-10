@@ -12,7 +12,7 @@ const createPrismaClient = () =>
       },
     },
     // Optimize connection pool for development
-    ...(env.NODE_ENV === "development" && {
+    ...((env.NODE_ENV === "development" && {
       __internal: {
         engine: {
           connectionLimit: 5,
@@ -28,7 +28,7 @@ const createPrismaClient = () =>
           },
         },
       },
-    }),
+    }) as object),
   });
 
 const globalForPrisma = globalThis as unknown as {

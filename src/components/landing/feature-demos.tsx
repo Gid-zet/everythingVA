@@ -78,7 +78,7 @@ export function UnsubscribeDemo() {
   const saved = SENDERS.reduce((sum, s, i) => sum + (state[i] ? s.n : 0), 0);
   return (
     <div>
-      <ul className="mt-7 divide-y divide-foreground/[0.07] rounded-2xl border border-foreground/[0.08]">
+      <ul className="mt-7 divide-y divide-foreground/[0.07] rounded-2xl border border-foreground/8">
         {SENDERS.map((s, i) => (
           <li key={s.name} className="flex items-center gap-3 px-4 py-2.5 text-[14px]">
             <span className="min-w-0 flex-1 truncate">{s.name}</span>
@@ -127,7 +127,7 @@ export function DraftDemo() {
         if (e.key === "Backspace" || e.key === "Escape") setAccepted(false);
       }}
       onClick={() => setAccepted((a) => !a)}
-      className="mt-6 cursor-text rounded-2xl border border-foreground/[0.08] p-4 text-[14px] leading-relaxed outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
+      className="mt-6 cursor-text rounded-2xl border border-foreground/8 p-4 text-[14px] leading-relaxed outline-hidden transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
     >
       {TYPED}
       <span className={cn("transition-colors duration-300", accepted ? "text-foreground" : "text-muted-foreground/55")}>{GHOST}</span>

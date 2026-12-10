@@ -135,7 +135,7 @@ export function money(value: number | null | undefined, currency = "USD") {
 }
 
 export const inputClass =
-  "h-9 w-full rounded-md border bg-background px-3 text-sm shadow-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "h-9 w-full rounded-md border bg-background px-3 text-sm shadow-xs outline-hidden transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 
 export function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
   return (
@@ -157,7 +157,7 @@ export function ChipsInput({ value, onChange, placeholder, disabled }: { value: 
     setDraft("");
   };
   return (
-    <div className={cn("flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1.5 shadow-sm", disabled && "opacity-60")}>
+    <div className={cn("flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1.5 shadow-xs", disabled && "opacity-60")}>
       {value.map((v) => (
         <span key={v} className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-xs">
           {v}
@@ -180,7 +180,7 @@ export function ChipsInput({ value, onChange, placeholder, disabled }: { value: 
         }}
         onBlur={() => add(draft)}
         placeholder={value.length ? "" : placeholder}
-        className="min-w-24 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+        className="min-w-24 flex-1 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
       />
     </div>
   );

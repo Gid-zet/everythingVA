@@ -56,7 +56,7 @@ function useDebouncedCallback<T extends (...args: any[]) => any>(
   callback: T,
   delay: number,
 ): T {
-  const timeoutRef = React.useRef<NodeJS.Timeout>();
+  const timeoutRef = React.useRef<NodeJS.Timeout | undefined>(undefined);
 
   return React.useCallback(
     ((...args: any[]) => {

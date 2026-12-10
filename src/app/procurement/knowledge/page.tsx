@@ -193,7 +193,7 @@ function UploadDialog({ replace, onClose }: { replace?: Doc; onClose: () => void
                 key={m}
                 type="button"
                 onClick={() => setMode(m)}
-                className={`flex-1 rounded-md px-3 py-1.5 ${mode === m ? "bg-background font-medium shadow-sm" : "text-muted-foreground"}`}
+                className={`flex-1 rounded-md px-3 py-1.5 ${mode === m ? "bg-background font-medium shadow-xs" : "text-muted-foreground"}`}
               >
                 {m === "file" ? "Upload a file" : "Paste text"}
               </button>

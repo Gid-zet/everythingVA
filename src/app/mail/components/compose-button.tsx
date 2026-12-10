@@ -60,7 +60,7 @@ const ComposeButton = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
             <Pencil className="size-4" />
           </Button>
         ) : (
-          <Button className="h-9 w-full justify-start gap-2 rounded-lg px-3 text-[13px] shadow-sm">
+          <Button className="h-9 w-full justify-start gap-2 rounded-lg px-3 text-[13px] shadow-xs">
             <Pencil className="size-4" />
             Compose
           </Button>

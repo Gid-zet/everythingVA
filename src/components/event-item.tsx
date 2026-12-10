@@ -65,7 +65,7 @@ function EventWrapper({
   return (
     <button
       className={cn(
-        "flex size-full overflow-hidden px-1 text-left font-medium backdrop-blur-md transition outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragging:cursor-grabbing data-dragging:shadow-lg data-past-event:line-through sm:px-2",
+        "flex size-full overflow-hidden px-1 text-left font-medium backdrop-blur-md transition outline-hidden select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-dragging:cursor-grabbing data-dragging:shadow-lg data-past-event:line-through sm:px-2",
         getEventColorClasses(undefined), // use only border/text from the color classes, no bg!
         getBorderRadiusClasses(isFirstDay, isLastDay),
         className
@@ -173,7 +173,7 @@ export function EventItem({
         isDragging={isDragging}
         onClick={onClick}
         className={cn(
-          `mt-[var(--event-gap)] h-[var(--event-height)] items-center text-[10px] sm:text-xs`,
+          `mt-(--event-gap) h-(--event-height) items-center text-[10px] sm:text-xs`,
           className
         )}
         currentTime={currentTime}
@@ -244,7 +244,7 @@ export function EventItem({
   return (
     <button
       className={cn(
-        "flex w-full flex-col gap-1 rounded p-2 text-left transition outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-past-event:line-through data-past-event:opacity-90",
+        "flex w-full flex-col gap-1 rounded p-2 text-left transition outline-hidden focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-past-event:line-through data-past-event:opacity-90",
         getEventColorClasses(undefined), // don't use getEventColorClasses for bg
         className
       )}

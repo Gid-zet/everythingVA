@@ -10,7 +10,7 @@ import { markdownToHtml } from "@/lib/jobs/markdown";
 import { STAGES, type DocKind, type Job, type JobDoc, type JobsStore } from "./store";
 import { CompanyMark, MatchRing, Stars, daysAgo } from "./jobs-app";
 
-const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const chipBtn = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 
 const localDate = (n = 0) => {
@@ -250,7 +250,7 @@ export function JobSheet({ store, job, onClose, onNeedCv }: { store: JobsStore; 
               <ol className="space-y-2.5 border-l pl-4">
                 {detail.activity.map((a) => (
                   <li key={a.id} className="relative text-[12px]">
-                    <span className="absolute -left-[21px] top-1 size-2 rounded-full bg-muted-foreground/40 ring-2 ring-background" />
+                    <span className="absolute left-[-21px] top-1 size-2 rounded-full bg-muted-foreground/40 ring-2 ring-background" />
                     {a.summary} <span className="text-muted-foreground">{daysAgo(a.createdAt)}</span>
                   </li>
                 ))}
@@ -319,11 +319,11 @@ function DocEditor({ store, doc, onClose }: { store: JobsStore; doc: JobDoc | nu
     <Dialog open onOpenChange={(o) => !o && (dirty && !confirm("Discard your changes?") ? null : onClose())}>
       <DialogContent className="flex max-h-[92vh] flex-col gap-3 rounded-3xl sm:max-w-3xl">
         <DialogTitle className="sr-only">{title}</DialogTitle>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className="w-full bg-transparent pr-8 font-tight text-xl font-bold tracking-tight outline-none" aria-label="Title" />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className="w-full bg-transparent pr-8 font-tight text-xl font-bold tracking-tight outline-hidden" aria-label="Title" />
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-xl bg-muted p-0.5 text-xs font-medium">
             {(["preview", "edit"] as const).map((t) => (
-              <button key={t} onClick={() => setTab(t)} className={cn("rounded-lg px-3 py-1.5 capitalize", tab === t ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")}>
+              <button key={t} onClick={() => setTab(t)} className={cn("rounded-lg px-3 py-1.5 capitalize", tab === t ? "bg-card shadow-xs ring-1 ring-border" : "text-muted-foreground")}>
                 {t}
               </button>
             ))}

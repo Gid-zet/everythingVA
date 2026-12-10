@@ -46,7 +46,7 @@ export function LiveBadge({ updatedAt, refreshing, className }: { updatedAt: num
   const secs = Math.max(0, Math.round((now - updatedAt) / 1000));
   const ago = secs < 5 ? "just now" : secs < 60 ? `${secs}s ago` : `${Math.round(secs / 60)}m ago`;
   return (
-    <span className={cn("inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-inset ring-white/25 backdrop-blur", className)}>
+    <span className={cn("inline-flex items-center gap-2 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white ring-1 ring-inset ring-white/25 backdrop-blur-sm", className)}>
       <span className="relative flex size-2">
         <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-300 opacity-75 motion-reduce:animate-none" />
         <span className="relative inline-flex size-2 rounded-full bg-emerald-300" />

@@ -38,7 +38,7 @@ export function Nav({ links, isCollapsed, heading }: NavProps) {
           {heading}
         </p>
       )}
-      <nav className="grid gap-0.5 px-2 group-[[data-collapsed=true]]:justify-center">
+      <nav className="grid gap-0.5 px-2 group-data-[collapsed=true]:justify-center">
         {links.map((link) => {
           const handleClick = () => {
             if (link.href) router.push(link.href);
@@ -46,10 +46,10 @@ export function Nav({ links, isCollapsed, heading }: NavProps) {
           };
 
           const base = cn(
-            "relative flex items-center rounded-lg text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+            "relative flex items-center rounded-lg text-[13px] font-medium outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring",
             link.active
               ? "bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_hsl(var(--border))]"
-              : "text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground",
+              : "text-muted-foreground hover:bg-foreground/4 hover:text-foreground",
           );
 
           if (isCollapsed) {

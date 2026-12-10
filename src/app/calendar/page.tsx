@@ -268,7 +268,7 @@ export default function CalendarPage() {
 
   const sidebar = (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">
-      <Button className="h-10 justify-start gap-2 rounded-xl shadow-sm" onClick={() => setEditor({ open: true })} disabled={!hasCalendars}>
+      <Button className="h-10 justify-start gap-2 rounded-xl shadow-xs" onClick={() => setEditor({ open: true })} disabled={!hasCalendars}>
         <Plus className="size-4" /> New event
         <kbd className="ml-auto rounded border border-white/20 px-1.5 font-sans text-[10px] opacity-70 dark:border-black/20">C</kbd>
       </Button>
@@ -305,7 +305,7 @@ export default function CalendarPage() {
                 setSelectedKey(e.key);
                 setSidebarOpen(false);
               }}
-              className="flex w-full gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-foreground/[0.04]"
+              className="flex w-full gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-foreground/4"
             >
               <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: e.color }} />
               <span className="min-w-0">
@@ -339,7 +339,7 @@ export default function CalendarPage() {
                 ) : (
                   <ul className="mt-1 space-y-0.5">
                     {a.calendars.map((c) => (
-                      <li key={c.id} className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-foreground/[0.03]">
+                      <li key={c.id} className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-foreground/3">
                         <input
                           type="checkbox"
                           checked={c.isVisible}
@@ -432,7 +432,7 @@ export default function CalendarPage() {
                   onClick={() => setView(v.value)}
                   className={cn(
                     "h-7 rounded-md px-3 text-[12px] font-medium transition-colors",
-                    view === v.value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    view === v.value ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {v.label}

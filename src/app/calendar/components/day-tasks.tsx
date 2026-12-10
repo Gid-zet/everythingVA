@@ -45,7 +45,7 @@ export function DayTasks({ date }: { date: Date }) {
       {tasks.length > 0 && (
         <ul className="mt-1 space-y-0.5">
           {tasks.map((t) => (
-            <li key={t.id} className="flex items-start gap-2 rounded-md px-1 py-1 hover:bg-foreground/[0.03]">
+            <li key={t.id} className="flex items-start gap-2 rounded-md px-1 py-1 hover:bg-foreground/3">
               <div className="pt-0.5">
                 <TaskCheck
                   task={t}

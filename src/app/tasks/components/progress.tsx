@@ -48,12 +48,12 @@ export function ProgressView({ data, store }: { data: Productivity | undefined; 
             </p>
           </div>
         </div>
-        <div className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-[var(--viz-track)]">
+        <div className="relative mt-4 h-2.5 overflow-hidden rounded-full bg-(--viz-track)">
           <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.round(level.progress * 100)}%`, background: "linear-gradient(90deg, var(--viz-1), #6250d6)" }} />
         </div>
         <div className="relative mt-3 flex gap-1 overflow-x-auto">
           {LEVELS.map((l, i) => (
-            <span key={l.name} className={cn("shrink-0 rounded-md px-1.5 py-0.5 text-[10px]", i + 1 <= level.level ? "bg-[var(--viz-1)]/10 font-medium text-foreground" : "text-muted-foreground")}>
+            <span key={l.name} className={cn("shrink-0 rounded-md px-1.5 py-0.5 text-[10px]", i + 1 <= level.level ? "bg-(--viz-1)/10 font-medium text-foreground" : "text-muted-foreground")}>
               {l.name}
             </span>
           ))}
@@ -198,7 +198,7 @@ function Settings({ data, store }: { data: Productivity; store: TaskStore }) {
     vacation: data.settings.vacation,
   });
   const [saving, setSaving] = React.useState(false);
-  const field = "h-8 w-20 rounded-md border bg-background px-2 text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  const field = "h-8 w-20 rounded-md border bg-background px-2 text-sm tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <section className="rounded-2xl border bg-card p-5">
       <p className="text-[13px] font-semibold">Goals and settings</p>

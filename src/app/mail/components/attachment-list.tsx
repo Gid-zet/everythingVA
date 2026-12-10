@@ -66,7 +66,7 @@ export function AttachmentList({
           role="dialog"
           aria-modal="true"
           aria-label={preview.name}
-          className="fixed inset-0 z-50 flex flex-col bg-black/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex flex-col bg-black/80 p-4 backdrop-blur-xs"
           onClick={() => setPreview(null)}
         >
           <div className="mb-3 flex items-center gap-3 text-white" onClick={(e) => e.stopPropagation()}>

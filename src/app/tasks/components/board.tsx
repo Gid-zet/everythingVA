@@ -18,7 +18,7 @@ function Card({ task, project, today, onOpen, onToggle, dragging }: { task: Task
       )}
     >
       <div className="flex items-start gap-2.5">
-        <div className="pt-[1px]">
+        <div className="pt-px">
           <TaskCheck task={task} onToggle={onToggle ?? (() => undefined)} size="sm" />
         </div>
         <p className={cn("min-w-0 flex-1 leading-5", task.status === "done" && "text-muted-foreground line-through")}>{task.title}</p>
@@ -51,7 +51,7 @@ function Card({ task, project, today, onOpen, onToggle, dragging }: { task: Task
 function DraggableCard(props: { task: Task; project?: Project; today: string; onOpen: () => void; onToggle: () => void }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: props.task.id });
   return (
-    <div ref={setNodeRef} {...attributes} {...listeners} className={cn("touch-none outline-none", isDragging && "opacity-30")}>
+    <div ref={setNodeRef} {...attributes} {...listeners} className={cn("touch-none outline-hidden", isDragging && "opacity-30")}>
       <Card {...props} />
     </div>
   );

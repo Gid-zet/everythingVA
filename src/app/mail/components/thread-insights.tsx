@@ -10,8 +10,8 @@ type Insight = RouterOutputs["mail"]["summarizeThread"];
 const PRIORITY: Record<Insight["priority"], string> = {
   urgent: "bg-red-500/10 text-red-600 dark:text-red-400",
   high: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  medium: "bg-foreground/[0.06] text-foreground/70",
-  low: "bg-foreground/[0.04] text-muted-foreground",
+  medium: "bg-foreground/6 text-foreground/70",
+  low: "bg-foreground/4 text-muted-foreground",
 };
 
 /** AI summary, priority, action items and reply suggestions for a thread (cached server-side). */

@@ -128,7 +128,7 @@ export default function OpportunityPage() {
 
           <Section title="Description">
             {o.description ? (
-              <p className="max-h-[28rem] overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed">{o.description}</p>
+              <p className="max-h-112 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed">{o.description}</p>
             ) : (
               <p className="text-sm text-muted-foreground">
                 {o.descriptionUrl ? "The description is fetched from SAM.gov when the fit is assessed." : "No description was published with the notice."}
@@ -264,7 +264,7 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <dt className="text-[11px] text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 break-words">{value}</dd>
+      <dd className="mt-0.5 wrap-break-word">{value}</dd>
     </div>
   );
 }
