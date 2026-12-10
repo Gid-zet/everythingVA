@@ -102,7 +102,7 @@ export function DueChip({ task, today }: { task: Pick<Task, "dueDate" | "dueTime
     <span
       className={cn(
         "inline-flex items-center gap-1 text-xs",
-        overdue ? "text-[var(--viz-critical)]" : isToday ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground",
+        overdue ? "text-(--viz-critical)" : isToday ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground",
       )}
     >
       {formatDue(task.dueDate, today)}

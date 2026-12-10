@@ -209,7 +209,7 @@ export function Composer({
           aria-pressed={mode === m}
           className={cn(
             "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors",
-            mode === m ? "bg-background text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground",
+            mode === m ? "bg-background text-foreground shadow-xs ring-1 ring-border" : "text-muted-foreground hover:text-foreground",
           )}
         >
           <Icon className="size-3.5" />

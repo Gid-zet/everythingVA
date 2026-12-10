@@ -19,7 +19,7 @@ const PremiumBanner = () => {
     const remainingCredits = chatbotInteraction?.remainingCredits || 0
 
     if (isSubscribed) return (
-        <motion.div layout className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-zinc-900 to-zinc-800 p-3.5 text-white dark:from-zinc-900 dark:to-zinc-950">
+        <motion.div layout className="relative overflow-hidden rounded-xl border bg-linear-to-br from-zinc-900 to-zinc-800 p-3.5 text-white dark:from-zinc-900 dark:to-zinc-950">
             <div className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-brand/40 blur-2xl" />
             <div className="relative flex items-center gap-2">
                 <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">Pro</span>
@@ -33,7 +33,7 @@ const PremiumBanner = () => {
     const used = Math.max(0, FREE_CREDITS_PER_DAY - remainingCredits)
     const pct = Math.min(100, (used / FREE_CREDITS_PER_DAY) * 100)
     return (
-        <motion.div layout className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-zinc-900 to-zinc-800 p-3.5 text-white dark:from-zinc-900 dark:to-zinc-950">
+        <motion.div layout className="relative overflow-hidden rounded-xl border bg-linear-to-br from-zinc-900 to-zinc-800 p-3.5 text-white dark:from-zinc-900 dark:to-zinc-950">
             <div className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-brand/40 blur-2xl" />
             <div className="relative flex items-baseline justify-between gap-2">
                 <p className="text-sm font-medium">Free plan</p>

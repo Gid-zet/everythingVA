@@ -90,9 +90,9 @@ export function CalendarDemo() {
             ))}
           </div>
           {DAYS.map((d, day) => (
-            <div key={d} className="relative border-l border-foreground/[0.06]">
+            <div key={d} className="relative border-l border-foreground/6">
               {Array.from({ length: HOURS }, (_, h) => (
-                <div key={h} className="border-b border-foreground/[0.05]" style={{ height: ROW }} />
+                <div key={h} className="border-b border-foreground/5" style={{ height: ROW }} />
               ))}
               {[...EVENTS, ...(added ? [lunch] : [])]
                 .filter((e) => e.day === day)

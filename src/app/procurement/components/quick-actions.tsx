@@ -16,12 +16,12 @@ export type QuickActionsState = {
 
 type Tone = "blue" | "violet" | "emerald" | "amber" | "rose" | "sky";
 const TONES: Record<Tone, { chip: string; ring: string; bg: string }> = {
-  blue: { chip: "bg-gradient-to-br from-sky-500 to-blue-600", ring: "hover:ring-blue-500/40", bg: "from-blue-500/[0.07]" },
-  violet: { chip: "bg-gradient-to-br from-violet-500 to-fuchsia-600", ring: "hover:ring-violet-500/40", bg: "from-violet-500/[0.07]" },
-  emerald: { chip: "bg-gradient-to-br from-emerald-500 to-teal-600", ring: "hover:ring-emerald-500/40", bg: "from-emerald-500/[0.07]" },
-  amber: { chip: "bg-gradient-to-br from-amber-400 to-orange-500", ring: "hover:ring-amber-500/40", bg: "from-amber-500/[0.08]" },
-  rose: { chip: "bg-gradient-to-br from-rose-500 to-pink-600", ring: "hover:ring-rose-500/40", bg: "from-rose-500/[0.07]" },
-  sky: { chip: "bg-gradient-to-br from-cyan-500 to-sky-600", ring: "hover:ring-sky-500/40", bg: "from-cyan-500/[0.07]" },
+  blue: { chip: "bg-linear-to-br from-sky-500 to-blue-600", ring: "hover:ring-blue-500/40", bg: "from-blue-500/[0.07]" },
+  violet: { chip: "bg-linear-to-br from-violet-500 to-fuchsia-600", ring: "hover:ring-violet-500/40", bg: "from-violet-500/[0.07]" },
+  emerald: { chip: "bg-linear-to-br from-emerald-500 to-teal-600", ring: "hover:ring-emerald-500/40", bg: "from-emerald-500/[0.07]" },
+  amber: { chip: "bg-linear-to-br from-amber-400 to-orange-500", ring: "hover:ring-amber-500/40", bg: "from-amber-500/8" },
+  rose: { chip: "bg-linear-to-br from-rose-500 to-pink-600", ring: "hover:ring-rose-500/40", bg: "from-rose-500/[0.07]" },
+  sky: { chip: "bg-linear-to-br from-cyan-500 to-sky-600", ring: "hover:ring-sky-500/40", bg: "from-cyan-500/[0.07]" },
 };
 
 function ActionCard({
@@ -48,7 +48,7 @@ function ActionCard({
   const t = TONES[tone];
   const body = (
     <>
-      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm", t.chip)}>
+      <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-xs", t.chip)}>
         {running ? <Loader2 className="size-4 animate-spin" /> : <Icon className="size-4" />}
       </span>
       <span className="min-w-0 flex-1 text-left">
@@ -58,15 +58,15 @@ function ActionCard({
         </span>
         <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">{detail}</span>
         {progress !== undefined && (
-          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[var(--viz-track)]">
-            <span className="block h-full rounded-full bg-[var(--viz-1)] transition-[width] duration-500" style={{ width: `${Math.round(progress * 100)}%` }} />
+          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-(--viz-track)">
+            <span className="block h-full rounded-full bg-(--viz-1) transition-[width] duration-500" style={{ width: `${Math.round(progress * 100)}%` }} />
           </span>
         )}
       </span>
     </>
   );
   const cls = cn(
-    "group flex min-w-0 items-start gap-3 rounded-2xl border bg-gradient-to-br to-transparent p-3.5 text-left ring-1 ring-transparent transition-all",
+    "group flex min-w-0 items-start gap-3 rounded-2xl border bg-linear-to-br to-transparent p-3.5 text-left ring-1 ring-transparent transition-all",
     t.bg,
     disabled ? "cursor-not-allowed opacity-55" : cn("hover:-translate-y-0.5 hover:shadow-md", t.ring),
   );

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { cn } from "@/lib/utils";
 import type { Candidate, LeadForm, LeadsStore } from "./store";
 
-const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
 const ghost = "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted";
 
@@ -104,7 +104,7 @@ export function FindLeadsDialog({ store, open, onClose, onForms, onProfile }: { 
           <button
             key={id}
             onClick={() => (setTab(id), setPicked(new Set()))}
-            className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium", tab === id ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")}
+            className={cn("flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium", tab === id ? "bg-card shadow-xs ring-1 ring-border" : "text-muted-foreground")}
           >
             <Icon className="size-3.5" /> {label}
           </button>
@@ -188,7 +188,7 @@ export function FindLeadsDialog({ store, open, onClose, onForms, onProfile }: { 
                   </span>
                   <span className="hidden w-20 shrink-0 sm:block" title={`Warmth ${c.warmth}`}>
                     <span className="block h-1.5 overflow-hidden rounded-full bg-muted">
-                      <span className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500" style={{ width: `${c.warmth}%` }} />
+                      <span className="block h-full rounded-full bg-linear-to-r from-amber-400 to-rose-500" style={{ width: `${c.warmth}%` }} />
                     </span>
                   </span>
                 </label>

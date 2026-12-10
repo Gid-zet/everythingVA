@@ -152,7 +152,7 @@ export function SegmentedBar({ segments, unit = "opportunity", thin = false }: {
           aria-label={segments.map((s) => `${s.label}: ${s.value}`).join(", ")}
         >
           {total === 0 ? (
-            <div className="h-full w-full rounded-[inherit] bg-[var(--viz-track)]" />
+            <div className="h-full w-full rounded-[inherit] bg-(--viz-track)" />
           ) : (
             shown.map((s) => {
               const pct = (s.value / total) * 100;
@@ -204,7 +204,7 @@ export function Meter({ value, total, label, detail }: { value: number; total: n
         <span className="tabular-nums text-muted-foreground">{total ? `${value} of ${total}` : "None yet"}</span>
       </div>
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-[var(--viz-track)]"
+        className="h-2 w-full overflow-hidden rounded-full bg-(--viz-track)"
         role="meter"
         aria-label={label}
         aria-valuemin={0}
@@ -223,7 +223,7 @@ export function FitBar({ score }: { score: number | null }) {
   if (score === null) return <span className="text-xs text-muted-foreground">–</span>;
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[var(--viz-track)]">
+      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-(--viz-track)">
         <div className="h-full rounded-full" style={{ width: `${score}%`, background: "var(--viz-1)" }} />
       </div>
       <span className="w-7 text-right text-xs font-semibold tabular-nums">{score}</span>

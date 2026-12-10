@@ -31,10 +31,10 @@ export function ProcurementShell({ children }: { children: React.ReactNode }) {
             href={href}
             className={cn(
               "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
-              active ? "bg-background font-medium text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+              active ? "bg-background font-medium text-foreground shadow-xs ring-1 ring-border" : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
             )}
           >
-            <span className={cn("flex size-6 items-center justify-center rounded-md bg-gradient-to-br text-white shadow-sm transition-opacity", tone, !active && "opacity-80")}>
+            <span className={cn("flex size-6 items-center justify-center rounded-md bg-linear-to-br text-white shadow-xs transition-opacity", tone, !active && "opacity-80")}>
               <Icon className="size-3.5" />
             </span>
             {label}

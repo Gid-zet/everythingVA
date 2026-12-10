@@ -6,7 +6,7 @@ import { Check, ExternalLink, Globe, KeyRound, Loader2, MailCheck, Search, Spark
 import { cn } from "@/lib/utils";
 import type { LeadsStore, Prospect, WebCompany } from "./store";
 
-const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
 const BATCH = 4;
 const FIRST_PASS = 16;
@@ -218,7 +218,7 @@ export function WebProspector({ store, onNeedProfile }: { store: LeadsStore; onN
         <div>
           <p className="mb-1 text-[12px] text-muted-foreground">{phase === "searching" ? "Searching…" : `Reading company websites… ${Math.min(cursor, total)} of ${Math.min(total, cursor < FIRST_PASS ? FIRST_PASS : total)}`}</p>
           <div className="h-1 overflow-hidden rounded-full bg-muted">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-sky-500" animate={{ width: phase === "searching" ? "12%" : `${Math.max(12, (cursor / Math.max(1, Math.min(total, FIRST_PASS))) * 100)}%` }} />
+            <motion.div className="h-full rounded-full bg-linear-to-r from-violet-500 to-sky-500" animate={{ width: phase === "searching" ? "12%" : `${Math.max(12, (cursor / Math.max(1, Math.min(total, FIRST_PASS))) * 100)}%` }} />
           </div>
         </div>
       )}

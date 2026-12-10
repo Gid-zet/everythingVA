@@ -37,7 +37,7 @@ const EmailDisplay = ({ email, defaultOpen = true, accountId }: Props) => {
     return (
         <article className={cn(
             'overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-shadow',
-            open ? 'shadow-[0_1px_3px_rgba(0,0,0,0.06)]' : 'hover:bg-foreground/[0.02]',
+            open ? 'shadow-[0_1px_3px_rgba(0,0,0,0.06)]' : 'hover:bg-foreground/2',
             isMe && 'border-brand/25',
         )}>
             <button

@@ -63,7 +63,7 @@ function Panel({
       <header className="flex items-start justify-between gap-3 px-5 pb-3 pt-4">
         <div className="flex min-w-0 items-start gap-2.5">
           {Icon && (
-            <span className={cn("mt-px flex size-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white shadow-sm", tone)}>
+            <span className={cn("mt-px flex size-7 shrink-0 items-center justify-center rounded-lg bg-linear-to-br text-white shadow-xs", tone)}>
               <Icon className="size-3.5" />
             </span>
           )}
@@ -99,10 +99,10 @@ function Delta({ current, previous, label }: { current: number; previous: number
 }
 
 const TILE_TONES = {
-  emerald: { chip: "from-emerald-500 to-teal-600", wash: "from-emerald-500/[0.10]", bar: "bg-emerald-500" },
-  violet: { chip: "from-violet-500 to-fuchsia-600", wash: "from-violet-500/[0.10]", bar: "bg-violet-500" },
-  blue: { chip: "from-sky-500 to-blue-600", wash: "from-blue-500/[0.10]", bar: "bg-blue-500" },
-  amber: { chip: "from-amber-400 to-orange-500", wash: "from-amber-500/[0.12]", bar: "bg-amber-500" },
+  emerald: { chip: "from-emerald-500 to-teal-600", wash: "from-emerald-500/10", bar: "bg-emerald-500" },
+  violet: { chip: "from-violet-500 to-fuchsia-600", wash: "from-violet-500/10", bar: "bg-violet-500" },
+  blue: { chip: "from-sky-500 to-blue-600", wash: "from-blue-500/10", bar: "bg-blue-500" },
+  amber: { chip: "from-amber-400 to-orange-500", wash: "from-amber-500/12", bar: "bg-amber-500" },
 } as const;
 
 function StatTile({
@@ -129,7 +129,7 @@ function StatTile({
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs text-muted-foreground">{label}</p>
         {Icon && (
-          <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm", t.chip)}>
+          <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-xs", t.chip)}>
             <Icon className="size-4" />
           </span>
         )}
@@ -139,7 +139,7 @@ function StatTile({
       {foot && <div className="mt-2 text-xs text-muted-foreground">{foot}</div>}
     </>
   );
-  const cls = cn("relative block overflow-hidden rounded-2xl border bg-card bg-gradient-to-br to-transparent p-4 transition-all", t.wash);
+  const cls = cn("relative block overflow-hidden rounded-2xl border bg-card bg-linear-to-br to-transparent p-4 transition-all", t.wash);
   return href ? (
     <Link href={href} className={cn(cls, "hover:-translate-y-0.5 hover:shadow-md")}>
       {body}
@@ -212,7 +212,7 @@ export function DashboardView({
       <section className="relative overflow-hidden rounded-3xl p-6 text-white shadow-lg sm:p-7" style={{ background: "linear-gradient(120deg, #312e81 0%, #4f46e5 38%, #7c3aed 68%, #0ea5e9 100%)" }}>
         <div className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-fuchsia-400/30 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -bottom-28 left-1/3 size-72 rounded-full bg-sky-300/25 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[radial-gradient(white_1px,transparent_1px)] bg-size-[18px_18px]" aria-hidden />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -287,7 +287,7 @@ export function DashboardView({
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="flex size-6 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white">
+                <span className="flex size-6 items-center justify-center rounded-lg bg-linear-to-br from-sky-500 to-blue-600 text-white">
                   <Activity className="size-3.5" />
                 </span>
                 New opportunities, last 7 days
@@ -504,7 +504,7 @@ export function DashboardView({
                       <div
                         className={cn(
                           "flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border text-center",
-                          urgent && "border-[var(--viz-critical)]/40 bg-[var(--viz-critical)]/[0.06]",
+                          urgent && "border-(--viz-critical)/40 bg-(--viz-critical)/6",
                         )}
                       >
                         <span className="text-sm font-semibold leading-none tabular-nums">{days === 0 ? "<1" : days}</span>
@@ -513,7 +513,7 @@ export function DashboardView({
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{u.title}</p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {urgent && <AlertTriangle className="mr-1 inline size-3 text-[var(--viz-critical)]" aria-label="Urgent" />}
+                          {urgent && <AlertTriangle className="mr-1 inline size-3 text-(--viz-critical)" aria-label="Urgent" />}
                           {formatDate(u.deadline, true)} · {u.organization ?? "Unknown issuer"}
                         </p>
                       </div>
@@ -558,7 +558,7 @@ export function DashboardView({
                       freshIds.has(l.id) && "animate-in fade-in slide-in-from-top-2 bg-violet-500/10",
                     )}
                   >
-                    <span className={cn("relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-sm", ACTOR_TONE[l.actor])}>
+                    <span className={cn("relative z-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-white shadow-xs", ACTOR_TONE[l.actor])}>
                       <I className="size-3.5" />
                     </span>
                     <div className="min-w-0 pt-0.5">
@@ -598,7 +598,7 @@ export function DashboardView({
                       <Icon
                         className={cn(
                           "mt-0.5 size-4 shrink-0",
-                          al.level === "critical" ? "text-[var(--viz-critical)]" : al.level === "warning" ? "text-amber-500" : "text-muted-foreground",
+                          al.level === "critical" ? "text-(--viz-critical)" : al.level === "warning" ? "text-amber-500" : "text-muted-foreground",
                         )}
                         aria-label={al.level}
                       />
@@ -636,7 +636,7 @@ export function DashboardView({
                 {o.lastRuns.slice(0, 3).map((run) => (
                   <li key={run.id} className="flex items-baseline justify-between gap-2">
                     <span className="font-medium">{run.source === "sam_gov" ? "SAM.gov" : "CanadaBuys"}</span>
-                    <span className={cn("truncate text-right", run.error ? "text-[var(--viz-critical)]" : "text-muted-foreground")}>
+                    <span className={cn("truncate text-right", run.error ? "text-(--viz-critical)" : "text-muted-foreground")}>
                       {run.error ? run.error : `${run.scanned.toLocaleString()} scanned · ${run.created} new · ${formatDate(run.startedAt)}`}
                     </span>
                   </li>

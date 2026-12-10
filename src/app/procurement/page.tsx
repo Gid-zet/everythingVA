@@ -121,7 +121,7 @@ function DashboardSkeleton() {
   const block = "animate-pulse rounded-2xl border bg-muted/40";
   return (
     <div className="space-y-5" aria-busy>
-      <div className="h-44 animate-pulse rounded-3xl bg-gradient-to-r from-indigo-500/30 via-violet-500/30 to-sky-500/30" />
+      <div className="h-44 animate-pulse rounded-3xl bg-linear-to-r from-indigo-500/30 via-violet-500/30 to-sky-500/30" />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <div key={i} className={cn(block, "h-20")} />

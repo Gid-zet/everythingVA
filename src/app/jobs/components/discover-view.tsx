@@ -42,7 +42,7 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
     <div className="space-y-3">
       <div className="rounded-2xl bg-card p-4 ring-1 ring-border">
         <div className="flex flex-wrap items-start gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-sky-500 text-white">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-linear-to-br from-violet-500 to-sky-500 text-white">
             <Radar className="size-5" />
           </span>
           <div className="min-w-0 flex-1">

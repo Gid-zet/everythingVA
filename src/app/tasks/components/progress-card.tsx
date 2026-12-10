@@ -35,7 +35,7 @@ export function Ring({ value, max, size = 64, children }: { value: number; max: 
 export function LevelBadge({ level, className }: { level: number; className?: string }) {
   return (
     <span
-      className={cn("flex shrink-0 items-center justify-center rounded-full font-semibold text-white shadow-sm", className)}
+      className={cn("flex shrink-0 items-center justify-center rounded-full font-semibold text-white shadow-xs", className)}
       style={{ background: "linear-gradient(135deg, var(--viz-1), #6250d6)" }}
     >
       {level}

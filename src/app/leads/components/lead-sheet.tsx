@@ -62,7 +62,7 @@ export function LeadSheet({
   }
 
   const canEmail = !!lead.email && !lead.doNotContact;
-  const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+  const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
@@ -222,7 +222,7 @@ export function LeadSheet({
             <ol className="space-y-2.5 border-l pl-4">
               {detail.activity.map((a) => (
                 <li key={a.id} className="relative text-[12px]">
-                  <span className="absolute -left-[21px] top-1 size-2 rounded-full bg-muted-foreground/40 ring-2 ring-background" />
+                  <span className="absolute left-[-21px] top-1 size-2 rounded-full bg-muted-foreground/40 ring-2 ring-background" />
                   <span>{a.summary}</span>
                   <span className="ml-1.5 text-muted-foreground">{ago(a.createdAt)}</span>
                 </li>

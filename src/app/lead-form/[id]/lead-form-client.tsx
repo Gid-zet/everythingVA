@@ -3,7 +3,7 @@ import React from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
 const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
-const field = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-none transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/20";
+const field = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-hidden transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/20";
 
 export function LeadFormClient({ id, owner, askCompany, askPhone, askMessage }: { id: string; owner: string; askCompany: boolean; askPhone: boolean; askMessage: boolean }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done">("idle");
@@ -86,7 +86,7 @@ export function LeadFormClient({ id, owner, askCompany, askPhone, askMessage }: 
         </label>
       )}
       {/* Honeypot: hidden from people, tempting to bots. */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
+      <div aria-hidden className="absolute left-[-9999px] h-0 overflow-hidden">
         <label>
           Website
           <input name="website" tabIndex={-1} autoComplete="off" />

@@ -418,7 +418,7 @@ export function EventEditorDialog({
                   role="radio"
                   aria-checked={scope === s}
                   onClick={() => setScope(s)}
-                  className={cn("flex-1 rounded-md py-1.5", scope === s ? "bg-background font-medium shadow-sm" : "text-muted-foreground")}
+                  className={cn("flex-1 rounded-md py-1.5", scope === s ? "bg-background font-medium shadow-xs" : "text-muted-foreground")}
                 >
                   {s === "occurrence" ? "This event" : "All events in the series"}
                 </button>

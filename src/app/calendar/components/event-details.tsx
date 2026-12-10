@@ -126,7 +126,7 @@ export function EventDetails({
         {event.location && (
           <p className="flex gap-2 text-[13px]">
             <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <span className="break-words">{event.location}</span>
+            <span className="wrap-break-word">{event.location}</span>
           </p>
         )}
 
@@ -201,7 +201,7 @@ export function EventDetails({
         )}
 
         {event.description && (
-          <div className="whitespace-pre-wrap break-words rounded-lg bg-muted/50 p-3 text-[13px] leading-relaxed text-foreground/90">
+          <div className="whitespace-pre-wrap wrap-break-word rounded-lg bg-muted/50 p-3 text-[13px] leading-relaxed text-foreground/90">
             {event.description.replace(/<[^>]*>/g, "")}
           </div>
         )}

@@ -14,7 +14,7 @@ const tight = localFont({
     { path: "../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-700-normal.woff2", weight: "700", style: "normal" },
     { path: "../../node_modules/@fontsource/inter-tight/files/inter-tight-latin-800-normal.woff2", weight: "800", style: "normal" },
   ],
-  variable: "--font-tight",
+  variable: "--font-tight-face",
   display: "swap",
   fallback: ["Inter", "system-ui", "sans-serif"],
 });
@@ -28,7 +28,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${tight.variable}`}>
+    <html lang="en" className={`${GeistSans.variable} ${tight.variable}`} suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
       </body>

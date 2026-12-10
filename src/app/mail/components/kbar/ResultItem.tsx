@@ -30,7 +30,7 @@ const ResultItem = React.forwardRef(
                 className={`px-4 py-3 flex items-center justify-between cursor-pointer relative z-10`}
             >
                 {active && (
-                    <motion.div layoutId='kbar-result-item' className='bg-gray-200 dark:bg-gray-700 border-l-4 border-black dark:border-white absolute inset-0 !z-[-1]' transition={{
+                    <motion.div layoutId='kbar-result-item' className='bg-gray-200 dark:bg-gray-700 border-l-4 border-black dark:border-white absolute inset-0 z-[-1]!' transition={{
                         duration: 0.14,
                         type: 'spring',
                         ease: 'easeInOut',
@@ -61,7 +61,7 @@ const ResultItem = React.forwardRef(
                         {action.shortcut.map((sc) => (
                             <kbd
                                 key={sc}
-                                className="bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-1.5 py-1 border border-gray-200 dark:border-gray-700 shadow font-medium rounded-md text-xs flex items-center gap-1"
+                                className="bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 px-1.5 py-1 border border-gray-200 dark:border-gray-700 shadow-sm font-medium rounded-md text-xs flex items-center gap-1"
                             >
                                 {sc}
                             </kbd>

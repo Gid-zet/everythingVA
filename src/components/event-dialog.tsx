@@ -286,7 +286,7 @@ export function EventDialog({
           </div>
         )}
         <div className="grid gap-4 py-4">
-          <div className="*:not-first:mt-1.5">
+          <div className="not-first:*:mt-1.5">
             <Label htmlFor="title">Title</Label>
             <Input
               id="title"
@@ -295,7 +295,7 @@ export function EventDialog({
             />
           </div>
 
-          <div className="*:not-first:mt-1.5">
+          <div className="not-first:*:mt-1.5">
             <Label htmlFor="description">Description</Label>
             <Textarea
               id="description"
@@ -306,7 +306,7 @@ export function EventDialog({
           </div>
 
           <div className="flex gap-4">
-            <div className="flex-1 *:not-first:mt-1.5">
+            <div className="flex-1 not-first:*:mt-1.5">
               <Label htmlFor="start-date">Start Date</Label>
               <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
                 <PopoverTrigger asChild>
@@ -314,7 +314,7 @@ export function EventDialog({
                     id="start-date"
                     variant={"outline"}
                     className={cn(
-                      "group w-full justify-between border-input bg-background px-3 font-normal outline-offset-0 outline-none hover:bg-background focus-visible:outline-[3px]",
+                      "group w-full justify-between border-input bg-background px-3 font-normal outline-offset-0 outline-hidden hover:bg-background focus-visible:outline-[3px]",
                       !startDate && "text-muted-foreground"
                     )}
                   >
@@ -355,7 +355,7 @@ export function EventDialog({
             </div>
 
             {!allDay && (
-              <div className="min-w-28 *:not-first:mt-1.5">
+              <div className="min-w-28 not-first:*:mt-1.5">
                 <Label htmlFor="start-time">Start Time</Label>
                 <Select value={startTime} onValueChange={setStartTime}>
                   <SelectTrigger id="start-time">
@@ -374,7 +374,7 @@ export function EventDialog({
           </div>
 
           <div className="flex gap-4">
-            <div className="flex-1 *:not-first:mt-1.5">
+            <div className="flex-1 not-first:*:mt-1.5">
               <Label htmlFor="end-date">End Date</Label>
               <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
                 <PopoverTrigger asChild>
@@ -382,7 +382,7 @@ export function EventDialog({
                     id="end-date"
                     variant={"outline"}
                     className={cn(
-                      "group w-full justify-between border-input bg-background px-3 font-normal outline-offset-0 outline-none hover:bg-background focus-visible:outline-[3px]",
+                      "group w-full justify-between border-input bg-background px-3 font-normal outline-offset-0 outline-hidden hover:bg-background focus-visible:outline-[3px]",
                       !endDate && "text-muted-foreground"
                     )}
                   >
@@ -420,7 +420,7 @@ export function EventDialog({
             </div>
 
             {!allDay && (
-              <div className="min-w-28 *:not-first:mt-1.5">
+              <div className="min-w-28 not-first:*:mt-1.5">
                 <Label htmlFor="end-time">End Time</Label>
                 <Select value={endTime} onValueChange={setEndTime}>
                   <SelectTrigger id="end-time">
@@ -447,7 +447,7 @@ export function EventDialog({
             <Label htmlFor="all-day">All day</Label>
           </div>
 
-          <div className="*:not-first:mt-1.5">
+          <div className="not-first:*:mt-1.5">
             <Label htmlFor="location">Location</Label>
             <Input
               id="location"

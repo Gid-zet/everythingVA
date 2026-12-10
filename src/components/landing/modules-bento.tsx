@@ -134,7 +134,7 @@ function Card({
 }) {
   return (
     <StaggerItem as="article" className={cn("flex flex-col rounded-[22px] bg-neutral-100 p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6", className)}>
-      <span className={cn("flex size-9 items-center justify-center rounded-xl bg-gradient-to-br text-white", tone)}>
+      <span className={cn("flex size-9 items-center justify-center rounded-xl bg-linear-to-br text-white", tone)}>
         <Icon className="size-4" />
       </span>
       <h3 className="mt-4 font-tight text-[20px] font-bold tracking-[-0.03em]">{title}</h3>

@@ -204,7 +204,7 @@ export function AccountsPanel() {
                 }
               }}
               className={cn(
-                "flex items-start gap-3 rounded-xl border p-4 transition-colors hover:border-brand/40 hover:bg-brand-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex items-start gap-3 rounded-xl border p-4 transition-colors hover:border-brand/40 hover:bg-brand-soft/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                 atLimit && "cursor-not-allowed opacity-60",
               )}
             >

@@ -35,7 +35,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       {...rest}
-      className={`absolute left-1/2 top-1/2 rounded-xl border border-white bg-black [backface-visibility:hidden] [transform-style:preserve-3d] [will-change:transform] ${customClass ?? ""} ${rest.className ?? ""}`.trim()}
+      className={`absolute left-1/2 top-1/2 rounded-xl border border-white bg-black backface-hidden transform-3d will-change-transform ${customClass ?? ""} ${rest.className ?? ""}`.trim()}
     />
   ),
 );

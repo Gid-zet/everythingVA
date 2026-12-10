@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { markdownToHtml } from "@/lib/jobs/markdown";
 import { ESSAY_KINDS, LEVEL_OPTIONS, type ScholarshipsStore, type WriteInput } from "./store";
 
-const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
 const ghost = "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
@@ -306,12 +306,12 @@ export function EssayEditor({ store, id, onClose }: { store: ScholarshipsStore; 
           <Loader2 className="mx-auto my-12 size-5 animate-spin text-muted-foreground" />
         ) : (
           <>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className="w-full bg-transparent pr-8 font-tight text-xl font-bold tracking-tight outline-none" aria-label="Title" />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className="w-full bg-transparent pr-8 font-tight text-xl font-bold tracking-tight outline-hidden" aria-label="Title" />
             {essay.prompt && <p className="rounded-xl bg-muted/50 px-3 py-2 text-[12px] text-muted-foreground">Question: {essay.prompt}</p>}
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex rounded-xl bg-muted p-0.5 text-xs font-medium">
                 {(["preview", "edit"] as const).map((t) => (
-                  <button key={t} onClick={() => setTab(t)} className={cn("rounded-lg px-3 py-1.5 capitalize", tab === t ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")}>
+                  <button key={t} onClick={() => setTab(t)} className={cn("rounded-lg px-3 py-1.5 capitalize", tab === t ? "bg-card shadow-xs ring-1 ring-border" : "text-muted-foreground")}>
                     {t}
                   </button>
                 ))}

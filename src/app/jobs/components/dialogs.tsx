@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { stageInfo, type InboxScan, type JobsStore, type Stage, type Suggestion } from "./store";
 import { daysAgo } from "./jobs-app";
 
-const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-none ring-1 ring-border focus:ring-foreground/30";
+const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
 const ghost = "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 
@@ -127,7 +127,7 @@ export function AddJobDialog({ store, open, onClose, onCreated }: { store: JobsS
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex rounded-xl bg-muted p-0.5 text-xs font-medium" role="group" aria-label="Stage">
             {(["saved", "applied"] as Stage[]).map((s) => (
-              <button type="button" key={s} onClick={() => setStage(s)} className={cn("rounded-lg px-3 py-1.5", stage === s ? "bg-card shadow-sm ring-1 ring-border" : "text-muted-foreground")}>
+              <button type="button" key={s} onClick={() => setStage(s)} className={cn("rounded-lg px-3 py-1.5", stage === s ? "bg-card shadow-xs ring-1 ring-border" : "text-muted-foreground")}>
                 {s === "saved" ? "Save for later" : "Already applied"}
               </button>
             ))}

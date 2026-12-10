@@ -44,7 +44,7 @@ const StarBorder = <T extends React.ElementType = "button">({
           animationDuration: speed,
         }}
       ></div>
-      <div className="z-1 relative rounded-[20px] border border-gray-800 bg-gradient-to-b from-black to-gray-900 px-[26px] py-[16px] text-center text-[16px] text-white">
+      <div className="z-1 relative rounded-[20px] border border-gray-800 bg-linear-to-b from-black to-gray-900 px-[26px] py-[16px] text-center text-[16px] text-white">
         {children}
       </div>
     </Component>

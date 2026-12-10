@@ -31,7 +31,7 @@ function useDevicePush(vapid: string | null) {
   return { state, setState, endpoint, setEndpoint };
 }
 
-const field = "h-8 rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const field = "h-8 rounded-md border bg-background px-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 const hours = Array.from({ length: 24 }, (_, h) => ({ h, label: `${h % 12 || 12}:00 ${h < 12 ? "AM" : "PM"}` }));
 
 function deviceName(ua: string | null) {
@@ -113,7 +113,7 @@ export function RemindersPanel() {
       {/* This device */}
       <section className="rounded-2xl border bg-card p-5">
         <div className="flex flex-wrap items-start gap-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-xs">
             <MonitorSmartphone className="size-5" />
           </span>
           <div className="min-w-0 flex-1">

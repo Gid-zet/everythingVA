@@ -54,7 +54,7 @@ export function AccountSwitcher({ isCollapsed }: AccountSwitcherProps) {
       >
         <SelectTrigger
           className={cn(
-            "flex h-9 w-full flex-1 items-center gap-2 border-transparent bg-transparent text-[13px] shadow-none hover:bg-foreground/[0.04] [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:gap-2",
+            "flex h-9 w-full flex-1 items-center gap-2 border-transparent bg-transparent text-[13px] shadow-none hover:bg-foreground/4 [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:gap-2",
             isCollapsed && "h-9 w-9 shrink-0 justify-center p-0 [&>svg]:hidden",
           )}
           aria-label="Select account"

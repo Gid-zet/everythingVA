@@ -299,7 +299,7 @@ export const LogoLoop = React.memo<LogoLoopProps>(
               "inline-flex items-center",
               "motion-reduce:transition-none",
               scaleOnHover &&
-                "ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/item:scale-120 transition-transform duration-300",
+                "ease-in-out group-hover/item:scale-120 transition-transform duration-300",
             )}
             aria-hidden={!!(item as any).href && !(item as any).ariaLabel}
           >
@@ -308,12 +308,12 @@ export const LogoLoop = React.memo<LogoLoopProps>(
         ) : (
           <img
             className={cx(
-              "block h-[var(--logoloop-logoHeight)] w-auto object-contain",
+              "block h-(--logoloop-logoHeight) w-auto object-contain",
               "pointer-events-none [-webkit-user-drag:none]",
               "[image-rendering:-webkit-optimize-contrast]",
               "motion-reduce:transition-none",
               scaleOnHover &&
-                "ease-[cubic-bezier(0.4,0,0.2,1)] group-hover/item:scale-120 transition-transform duration-300",
+                "ease-in-out group-hover/item:scale-120 transition-transform duration-300",
             )}
             src={(item as any).src}
             srcSet={(item as any).srcSet}
@@ -338,7 +338,7 @@ export const LogoLoop = React.memo<LogoLoopProps>(
               "inline-flex items-center rounded no-underline",
               "transition-opacity duration-200 ease-linear",
               "hover:opacity-80",
-              "focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-current",
+              "focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current",
             )}
             href={(item as any).href}
             aria-label={itemAriaLabel || "logo link"}
@@ -354,7 +354,7 @@ export const LogoLoop = React.memo<LogoLoopProps>(
         return (
           <li
             className={cx(
-              "mr-[var(--logoloop-gap)] flex-none text-[length:var(--logoloop-logoHeight)] leading-[1]",
+              "mr-(--logoloop-gap) flex-none text-(length:--logoloop-logoHeight) leading-none",
               scaleOnHover && "group/item overflow-visible",
             )}
             key={key}
@@ -409,7 +409,7 @@ export const LogoLoop = React.memo<LogoLoopProps>(
             <div
               aria-hidden
               className={cx(
-                "pointer-events-none absolute inset-y-0 left-0 z-[1]",
+                "pointer-events-none absolute inset-y-0 left-0 z-1",
                 "w-[clamp(24px,8%,120px)]",
                 "bg-[linear-gradient(to_right,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]",
               )}
@@ -417,7 +417,7 @@ export const LogoLoop = React.memo<LogoLoopProps>(
             <div
               aria-hidden
               className={cx(
-                "pointer-events-none absolute inset-y-0 right-0 z-[1]",
+                "pointer-events-none absolute inset-y-0 right-0 z-1",
                 "w-[clamp(24px,8%,120px)]",
                 "bg-[linear-gradient(to_left,var(--logoloop-fadeColor,var(--logoloop-fadeColorAuto))_0%,rgba(0,0,0,0)_100%)]",
               )}

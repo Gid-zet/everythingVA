@@ -244,7 +244,7 @@ function TasksAppInner({ store }: { store: TaskStore }) {
                 g.tasks.length || (view.kind === "upcoming" && g.key !== "later") ? (
                   <section key={g.key}>
                     {g.label && (
-                      <h2 className={cn("mb-2 flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em]", g.key === "overdue" && "text-[var(--viz-critical)]")}>
+                      <h2 className={cn("mb-2 flex items-center gap-2 text-[13px] font-semibold tracking-[-0.01em]", g.key === "overdue" && "text-(--viz-critical)")}>
                         {g.label}
                         {g.tasks.length > 0 && (
                           <span className={cn("rounded-full px-1.5 text-[11px] font-medium tabular-nums", g.key === "overdue" ? "bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300" : "bg-muted text-muted-foreground")}>
@@ -309,8 +309,8 @@ function TodayActions({
   onReschedule: (tasks: Task[]) => void;
 }) {
   const card =
-    "group flex items-center gap-3 rounded-2xl bg-card p-3 text-left ring-1 ring-border transition-all hover:-translate-y-0.5 hover:shadow-sm hover:ring-foreground/20 disabled:pointer-events-none disabled:opacity-50";
-  const chip = "flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm";
+    "group flex items-center gap-3 rounded-2xl bg-card p-3 text-left ring-1 ring-border transition-all hover:-translate-y-0.5 hover:shadow-xs hover:ring-foreground/20 disabled:pointer-events-none disabled:opacity-50";
+  const chip = "flex size-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-xs";
   return (
     <div className="mb-6 grid gap-2.5 sm:grid-cols-2">
       <button type="button" className={card} disabled={!overdue.length} onClick={() => onReschedule(overdue)}>
@@ -404,12 +404,12 @@ function NavLink({
       )}
     >
       {chip ? (
-        <span className={cn("flex size-6 items-center justify-center rounded-md bg-gradient-to-br text-white shadow-sm [&_svg]:size-3.5", chip, !active && "opacity-85")}>{icon}</span>
+        <span className={cn("flex size-6 items-center justify-center rounded-md bg-linear-to-br text-white shadow-xs [&_svg]:size-3.5", chip, !active && "opacity-85")}>{icon}</span>
       ) : (
         icon
       )}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {!!count && <span className={cn("text-xs tabular-nums", tone === "danger" ? "text-[var(--viz-critical)]" : "text-muted-foreground")}>{count}</span>}
+      {!!count && <span className={cn("text-xs tabular-nums", tone === "danger" ? "text-(--viz-critical)" : "text-muted-foreground")}>{count}</span>}
     </Link>
   );
 }
@@ -487,7 +487,7 @@ function Sidebar({
                 onChange={(e) => setName(e.target.value)}
                 onBlur={() => !name && setAdding(false)}
                 placeholder="Project name"
-                className="h-8 w-full rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-8 w-full rounded-md border bg-background px-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               />
             </form>
           )}

@@ -304,7 +304,7 @@ export function WeekView({
           {hours.map((hour, index) => (
             <div
               key={hour.toString()}
-              className="relative min-h-[var(--week-cells-height)] border-b border-border/70 last:border-b-0"
+              className="relative min-h-(--week-cells-height) border-b border-border/70 last:border-b-0"
             >
               {index > 0 && (
                 <span className="absolute -top-3 left-0 flex h-6 w-16 max-w-full items-center justify-end bg-background pe-2 text-[10px] text-muted-foreground/70 sm:pe-4 sm:text-xs">
@@ -364,7 +364,7 @@ export function WeekView({
               return (
                 <div
                   key={hour.toString()}
-                  className="relative min-h-[var(--week-cells-height)] border-b border-border/70 last:border-b-0"
+                  className="relative min-h-(--week-cells-height) border-b border-border/70 last:border-b-0"
                 >
                   {/* Quarter-hour intervals */}
                   {[0, 1, 2, 3].map((quarter) => {

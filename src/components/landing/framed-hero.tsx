@@ -43,7 +43,7 @@ export function FramedHero({ actions }: { actions: React.ReactNode }) {
             initial={reduce ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 rounded-full bg-neutral-100/80 px-3.5 py-1.5 text-[13px] font-medium text-neutral-700 backdrop-blur transition-colors hover:bg-neutral-200"
+            className="inline-flex items-center gap-2 rounded-full bg-neutral-100/80 px-3.5 py-1.5 text-[13px] font-medium text-neutral-700 backdrop-blur-sm transition-colors hover:bg-neutral-200"
           >
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70 motion-reduce:animate-none" />
@@ -358,7 +358,7 @@ function ProductWindow() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            className="absolute right-4 top-14 z-10 flex w-[260px] items-start gap-2.5 rounded-2xl bg-white/95 p-3 shadow-xl ring-1 ring-neutral-200 backdrop-blur"
+            className="absolute right-4 top-14 z-10 flex w-[260px] items-start gap-2.5 rounded-2xl bg-white/95 p-3 shadow-xl ring-1 ring-neutral-200 backdrop-blur-sm"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-950 text-white">
               <Bell className="size-4" />

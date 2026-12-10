@@ -23,7 +23,7 @@ const REPEATS = [
   { label: "Every year", value: "FREQ=YEARLY;INTERVAL=1" },
 ];
 
-const field = "h-8 w-full rounded-md border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const field = "h-8 w-full rounded-md border bg-background px-2 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 function Row({ icon: Icon, label, children }: { icon: React.ElementType; label: string; children: React.ReactNode }) {
   return (
@@ -58,7 +58,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto p-0 sm:max-w-xl [&>button]:hidden">
-        <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background/95 px-5 py-3 backdrop-blur">
+        <div className="sticky top-0 z-10 flex items-center gap-2 border-b bg-background/95 px-5 py-3 backdrop-blur-sm">
           <span className="font-mono text-xs text-muted-foreground">{task.number ? `T-${task.number}` : "New"}</span>
           {parent && (
             <button className="truncate text-xs text-muted-foreground hover:text-foreground" onClick={() => onOpen(parent.id)}>
@@ -99,7 +99,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
                 onChange={(e) => setTitle(e.target.value)}
                 onBlur={() => title.trim() && title.trim() !== task.title && update({ title: title.trim() })}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
-                className="w-full resize-none bg-transparent text-lg font-semibold leading-snug outline-none [field-sizing:content]"
+                className="w-full resize-none bg-transparent text-lg font-semibold leading-snug outline-hidden field-sizing-content"
                 aria-label="Title"
               />
               <textarea
@@ -108,7 +108,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
                 onBlur={() => description !== (task.description ?? "") && update({ description: description || null })}
                 placeholder="Add notes…"
                 rows={3}
-                className="mt-1 w-full resize-y bg-transparent text-sm text-muted-foreground outline-none placeholder:text-muted-foreground/60 focus:text-foreground"
+                className="mt-1 w-full resize-y bg-transparent text-sm text-muted-foreground outline-hidden placeholder:text-muted-foreground/60 focus:text-foreground"
                 aria-label="Notes"
               />
             </div>

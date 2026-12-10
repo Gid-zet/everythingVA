@@ -51,7 +51,7 @@ export function PageBanner({
     <section className={cn("relative mb-6 overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6", className)} style={{ background: BANNER_TONES[tone] }}>
       <div className="pointer-events-none absolute -right-16 -top-20 size-60 rounded-full bg-white/20 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-24 left-1/4 size-60 rounded-full bg-black/20 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:18px_18px]" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[radial-gradient(white_1px,transparent_1px)] bg-size-[18px_18px]" aria-hidden />
       <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           {(live || eyebrow) && (
@@ -76,7 +76,7 @@ export function PageBanner({
             {stats && stats.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {stats.map((s) => (
-                  <div key={s.label} className="min-w-[5.5rem] rounded-2xl bg-white/12 px-3 py-2 ring-1 ring-inset ring-white/20 backdrop-blur" style={{ background: "rgba(255,255,255,0.12)" }}>
+                  <div key={s.label} className="min-w-22 rounded-2xl bg-white/12 px-3 py-2 ring-1 ring-inset ring-white/20 backdrop-blur-sm" style={{ background: "rgba(255,255,255,0.12)" }}>
                     <p className="text-[10px] font-medium uppercase tracking-wider text-white/70">{s.label}</p>
                     <p className="text-xl font-semibold leading-tight">{typeof s.value === "number" ? <CountUp value={s.value} format={s.format} /> : s.value}</p>
                   </div>
@@ -84,7 +84,7 @@ export function PageBanner({
               </div>
             )}
             {/* Light buttons (outline variant) inherit the banner's white text; give them dark text back. */}
-            {actions && <div className="flex flex-wrap gap-2 text-foreground [&_.bg-background]:text-foreground [&_a]:shadow-sm [&_button]:shadow-sm">{actions}</div>}
+            {actions && <div className="flex flex-wrap gap-2 text-foreground [&_.bg-background]:text-foreground [&_a]:shadow-xs [&_button]:shadow-xs">{actions}</div>}
           </div>
         )}
       </div>
