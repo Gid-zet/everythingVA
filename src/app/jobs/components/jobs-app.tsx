@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Briefcase, CalendarClock, Radar, Columns3, FileText, List as ListIcon, ListTodo, Loader2, Mail, MailSearch, Plus, Search, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { TasksHeader, Segmented } from "@/app/tasks/components/tasks-header";
 import { needsFollowUp, pipelineStats, weeklyApplications } from "@/lib/jobs/pipeline";
 import { BOARD_STAGES, CLOSED_STAGES, STAGES, stageInfo, type Job, type JobsStore, type Stage } from "./store";
@@ -134,9 +135,9 @@ export function JobsApp({ store }: { store: JobsStore }) {
                 <button onClick={() => setDialog("inbox")} className="hidden items-center gap-1.5 rounded-xl bg-card px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted sm:flex">
                   <MailSearch className="size-4" /> Check inbox
                 </button>
-                <button onClick={() => setDialog("add")} className="flex items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-[13px] font-semibold text-background hover:opacity-90">
-                  <Plus className="size-4" /> Add job
-                </button>
+                <GlassButton material="tinted" size="sm" onClick={() => setDialog("add")} icon={<Plus />} iconPosition="start" className="bg-foreground text-background">
+                  Add job
+                </GlassButton>
               </div>
             }
           >
@@ -201,7 +202,7 @@ export function JobsApp({ store }: { store: JobsStore }) {
           <div className={cn("mb-4 flex flex-wrap items-center gap-2", filter.kind === "discover" && "hidden")}>
             <div className="relative min-w-[200px] flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search role, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-none ring-1 ring-border focus:ring-foreground/30" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search role, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
             </div>
             <Segmented
               value={view}
@@ -297,7 +298,7 @@ function Board({ jobs, onOpen, onMove }: { jobs: Job[]; onOpen: (id: string) => 
                     draggable
                     onDragStart={(e) => (e as unknown as React.DragEvent).dataTransfer.setData("text/job", j.id)}
                     onClick={() => onOpen(j.id)}
-                    className="rounded-xl bg-card p-3 text-left shadow-sm ring-1 ring-border transition hover:-translate-y-0.5 hover:ring-foreground/20"
+                    className="rounded-xl bg-card p-3 text-left shadow-xs ring-1 ring-border transition hover:-translate-y-0.5 hover:ring-foreground/20"
                   >
                     <span className="flex items-start gap-2.5">
                       <CompanyMark job={j} />

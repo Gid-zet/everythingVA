@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { TasksHeader, Segmented } from "@/app/tasks/components/tasks-header";
 import { OPEN_STAGES, SOURCES, STAGES, stageInfo, type Lead, type LeadsStore, type Stage } from "./store";
 import { LeadSheet } from "./lead-sheet";
@@ -150,12 +151,14 @@ export function LeadsApp({ store }: { store: LeadsStore }) {
             ]}
             actions={
               <div className="flex shrink-0 items-center gap-2">
-                <button onClick={() => setDialog("add")} className="hidden items-center gap-1.5 rounded-xl bg-card px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted sm:flex">
-                  <UserPlus className="size-4" /> Add
-                </button>
-                <button onClick={() => setDialog("find")} className="flex items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-[13px] font-semibold text-background hover:opacity-90">
-                  <Magnet className="size-4" /> Find leads
-                </button>
+                <span className="hidden sm:block">
+                  <GlassButton material="tinted" size="sm" onClick={() => setDialog("add")} icon={<UserPlus />} iconPosition="start" className="bg-card text-foreground ring-1 ring-border">
+                    Add
+                  </GlassButton>
+                </span>
+                <GlassButton material="tinted" size="sm" onClick={() => setDialog("find")} icon={<Magnet />} iconPosition="start" className="bg-foreground text-background">
+                  Find leads
+                </GlassButton>
               </div>
             }
           >
@@ -192,7 +195,7 @@ export function LeadsApp({ store }: { store: LeadsStore }) {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <div className="relative min-w-[200px] flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-none ring-1 ring-border focus:ring-foreground/30" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
             </div>
             {selected.size > 0 ? (
               <>
@@ -326,7 +329,7 @@ function Board({ leads, onOpen, onMove }: { leads: Lead[]; onOpen: (id: string) 
                   draggable
                   onDragStart={(e) => (e as unknown as React.DragEvent).dataTransfer.setData("text/lead", l.id)}
                   onClick={() => onOpen(l.id)}
-                  className="rounded-xl bg-card p-2.5 text-left shadow-sm ring-1 ring-border transition hover:ring-foreground/20"
+                  className="rounded-xl bg-card p-2.5 text-left shadow-xs ring-1 ring-border transition hover:ring-foreground/20"
                 >
                   <span className="flex items-center gap-2">
                     <Avatar lead={l} />

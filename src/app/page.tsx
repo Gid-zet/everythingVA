@@ -6,6 +6,7 @@ import { Check, KeyRound, LockKeyhole, Unplug } from "lucide-react";
 import { LoginLink, RegisterLink } from "@kinde-oss/kinde-auth-nextjs/components";
 
 import { getKindeServerSession } from "@/lib/kinde";
+import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { FramedHero } from "@/components/landing/framed-hero";
 import { ModulesBento } from "@/components/landing/modules-bento";
 import { Marquee, ScrollEffects } from "@/components/landing/scroll-effects";
@@ -19,22 +20,22 @@ import { FREE_ACCOUNTS_PER_USER, FREE_CREDITS_PER_DAY, PRO_ACCOUNTS_PER_USER } f
 const display = localFont({
   src: "../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
   weight: "200 800",
-  variable: "--font-display",
+  variable: "--font-display-face",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
 const serif = localFont({
   src: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
   weight: "400",
-  variable: "--font-serif",
+  variable: "--font-serif-face",
   display: "swap",
   fallback: ["Georgia", "serif"],
 });
 
 const primaryBtn =
-  "inline-flex h-11 items-center justify-center rounded-[14px] bg-white px-5 text-[14px] font-semibold text-black transition-all hover:bg-white/90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex h-11 items-center justify-center rounded-[14px] bg-white px-5 text-[14px] font-semibold text-black transition-all hover:bg-white/90 active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 const secondaryBtn =
-  "inline-flex h-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/[0.03] px-5 text-[14px] font-semibold text-white/80 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50";
+  "inline-flex h-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/3 px-5 text-[14px] font-semibold text-white/80 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50";
 
 /** Section heading: light grotesk with a white→fade fill; `dim` part is quieter. */
 function Heading({ children, dim, className }: { children: React.ReactNode; dim?: React.ReactNode; className?: string }) {
@@ -64,35 +65,48 @@ const CardText = ({ children }: { children: React.ReactNode }) => (
 );
 
 // Pill buttons for the white canvases.
-const canvasPrimary =
-  "inline-flex h-12 items-center justify-center rounded-full bg-neutral-950 px-6 text-[15px] font-semibold text-white transition-all hover:bg-neutral-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950/40 focus-visible:ring-offset-2";
-const canvasSecondary =
-  "inline-flex h-12 items-center justify-center rounded-full bg-neutral-100 px-6 text-[15px] font-semibold text-neutral-800 transition-colors hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950/30";
+
+// Colours for the Liquid Glass call-to-action buttons (size and shape come from the kit).
+const glassPrimary = "bg-white px-5 text-[14px] text-black";
+const glassSecondary = "px-5 text-[14px] text-white/90";
+const glassCanvasPrimary = "bg-neutral-950 px-6 text-[15px] text-white";
+const glassCanvasSecondary = "bg-neutral-100 px-6 text-[15px] text-neutral-800";
 
 const LandingPage = async () => {
   const { getUser } = getKindeServerSession();
   const user = await getUser();
   const signedIn = !!user?.id;
 
+  // The main calls to action are Liquid Glass buttons: tinted glass keeps each button's own
+  // colour, and the clear "Sign in" on the dark closing section uses a light tint so it
+  // doesn't read as a dark slab.
   const cta = signedIn ? (
-    <Link href="/mail" className={primaryBtn}>
-      Open your inbox
-    </Link>
+    <GlassButton asChild material="tinted" size="lg" className={glassPrimary}>
+      <Link href="/mail">Open your inbox</Link>
+    </GlassButton>
   ) : (
     <>
-      <RegisterLink className={primaryBtn}>Get started</RegisterLink>
-      <LoginLink className={secondaryBtn}>Sign in</LoginLink>
+      <GlassButton asChild material="tinted" size="lg" className={glassPrimary}>
+        <RegisterLink>Get started</RegisterLink>
+      </GlassButton>
+      <GlassButton asChild size="lg" tint={0.15} className={glassSecondary}>
+        <LoginLink>Sign in</LoginLink>
+      </GlassButton>
     </>
   );
 
   const heroCta = signedIn ? (
-    <Link href="/mail" className={canvasPrimary}>
-      Open everythingVA
-    </Link>
+    <GlassButton asChild material="tinted" size="lg" className={glassCanvasPrimary}>
+      <Link href="/mail">Open everythingVA</Link>
+    </GlassButton>
   ) : (
     <>
-      <RegisterLink className={canvasPrimary}>Get started free</RegisterLink>
-      <LoginLink className={canvasSecondary}>Sign in</LoginLink>
+      <GlassButton asChild material="tinted" size="lg" className={glassCanvasPrimary}>
+        <RegisterLink>Get started free</RegisterLink>
+      </GlassButton>
+      <GlassButton asChild material="tinted" size="lg" className={glassCanvasSecondary}>
+        <LoginLink>Sign in</LoginLink>
+      </GlassButton>
     </>
   );
 
@@ -100,7 +114,7 @@ const LandingPage = async () => {
     <div className={cn(display.variable, serif.variable, "dark landing min-h-screen overflow-x-hidden text-[hsl(var(--foreground))] antialiased")}>
       <header className="sticky top-0 z-40 bg-black/85 backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50" aria-label="EverythingVA home">
+          <Link href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50" aria-label="EverythingVA home">
             <Image src="/logo.png" alt="" width={24} height={24} className="rounded-md invert" />
             <span className="text-[16px] font-semibold tracking-[-0.02em] text-white">EverythingVA</span>
           </Link>
@@ -261,7 +275,7 @@ const LandingPage = async () => {
               },
             ].map((f) => (
               <div key={f.title} className="glow-card p-7">
-                <span className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
+                <span className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/4">
                   <f.icon className="size-[18px] text-white/80" />
                 </span>
                 <h3 className="mt-6 text-[16px] font-medium text-white">{f.title}</h3>
@@ -336,14 +350,14 @@ const LandingPage = async () => {
         </section>
 
         {/* Closing */}
-        <section className="relative overflow-hidden border-t border-white/[0.06]">
+        <section className="relative overflow-hidden border-t border-white/6">
           <div
             aria-hidden
             className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2"
             style={{ background: "radial-gradient(closest-side, rgb(255 255 255 / 0.08), transparent)" }}
           />
           <div className="relative mx-auto max-w-[1200px] px-5 py-32 text-center sm:px-8 lg:py-44">
-            <h2 className="mx-auto max-w-[14ch] font-serif text-[clamp(3rem,8vw,5.5rem)] font-normal leading-[1] tracking-[-0.02em] text-gradient">
+            <h2 className="mx-auto max-w-[14ch] font-serif text-[clamp(3rem,8vw,5.5rem)] font-normal leading-none tracking-[-0.02em] text-gradient">
               Get your hours back.
             </h2>
             <p className="mx-auto mt-6 max-w-[44ch] text-[18px] text-[hsl(var(--muted-foreground))]">
@@ -354,7 +368,7 @@ const LandingPage = async () => {
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.06]">
+      <footer className="border-t border-white/6">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-10 text-[13px] text-white/45 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-center gap-2.5">
             <Image src="/logo.png" alt="" width={20} height={20} className="rounded-md invert" />

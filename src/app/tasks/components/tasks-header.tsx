@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { CountUp, useNow } from "@/components/live";
 import { addDays } from "@/lib/tasks/recurrence";
 import { isOpen } from "@/lib/tasks/views";
@@ -76,27 +77,21 @@ function LiveDot({ updatedAt, refreshing }: { updatedAt: number; refreshing?: bo
   );
 }
 
-/** Neutral segmented control (List / Board). */
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string; icon: React.ElementType }[]; onChange: (v: T) => void }) {
+/**
+ * List / Board switch, shared by Tasks, Jobs and Leads: a Liquid Glass segmented
+ * control whose selection travels as a lens. The resting pill uses the app's card
+ * colour (a lighter grey in dark mode) so the selected label reads in both themes.
+ */
+export function Segmented<T extends string>({ value, options, onChange, label = "View" }: { value: T; options: { id: T; label: string; icon: React.ElementType }[]; onChange: (v: T) => void; label?: string }) {
   return (
-    <div className="flex rounded-xl bg-muted p-0.5" role="group">
-      {options.map(({ id, label, icon: Icon }) => (
-        <button
-          key={id}
-          type="button"
-          onClick={() => onChange(id)}
-          aria-pressed={value === id}
-          className={cn(
-            "relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-            value === id ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {value === id && <motion.span layoutId="tasks-segment" className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-          <Icon className="relative size-3.5" />
-          <span className="relative">{label}</span>
-        </button>
-      ))}
-    </div>
+    <GlassTabs<T>
+      aria-label={label}
+      size="sm"
+      value={value}
+      onValueChange={onChange}
+      highlightClassName="bg-card shadow-xs ring-1 ring-border dark:bg-neutral-700 dark:ring-white/10"
+      options={options.map(({ id, label: text, icon: Icon }) => ({ value: id, label: text, icon: <Icon /> }))}
+    />
   );
 }
 
