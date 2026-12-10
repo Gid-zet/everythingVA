@@ -20,7 +20,7 @@ const transitionDebug = {
 };
 const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
     const { accountId } = useSingleAccount()
-    const { input, handleInputChange, handleSubmit, messages, isLoading, error } = useChat({
+    const { input, handleInputChange, setInput, handleSubmit, messages, isLoading, error } = useChat({
         api: "/api/chat",
         body: {
             accountId,
@@ -127,21 +127,9 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                                     </div>
                                     <div className="h-2"></div>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <span onClick={() => handleInputChange({
-                                            target: {
-                                                value: 'What can I ask?'
-                                            }
-                                        })} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>What can I ask?</span>
-                                        <span onClick={() => handleInputChange({
-                                            target: {
-                                                value: 'When is my next flight?'
-                                            }
-                                        })} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next flight?</span>
-                                        <span onClick={() => handleInputChange({
-                                            target: {
-                                                value: 'When is my next meeting?'
-                                            }
-                                        })} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next meeting?</span>
+                                        <span onClick={() => setInput('What can I ask?')} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>What can I ask?</span>
+                                        <span onClick={() => setInput('When is my next flight?')} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next flight?</span>
+                                        <span onClick={() => setInput('When is my next meeting?')} className='px-2 py-1 border bg-muted/50 text-muted-foreground rounded-full text-[11px] cursor-pointer transition-colors hover:bg-muted hover:text-foreground'>When is my next meeting?</span>
                                     </div>
                                 </>
                             )}

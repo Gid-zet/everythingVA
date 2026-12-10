@@ -26,7 +26,7 @@ const TagInput: React.FC<TagInputProps> = ({ suggestions, defaultValues = [], la
 
     return <div className="border rounded-md flex items-center">
         <span className='ml-3 text-sm text-gray-500'>{label}</span>
-        <Select
+        <Select<{ label: React.ReactNode, value: string }, true>
             value={value}
             // @ts-ignore
             onChange={onChange}

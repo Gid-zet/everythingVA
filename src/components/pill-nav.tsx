@@ -198,11 +198,11 @@ const PillNav: React.FC<PillNavProps> = ({
     if (hamburger) {
       const lines = hamburger.querySelectorAll(".hamburger-line");
       if (newState) {
-        gsap.to(lines[0], { rotation: 45, y: 3, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: -45, y: -3, duration: 0.3, ease });
+        gsap.to(lines[0]!, { rotation: 45, y: 3, duration: 0.3, ease });
+        gsap.to(lines[1]!, { rotation: -45, y: -3, duration: 0.3, ease });
       } else {
-        gsap.to(lines[0], { rotation: 0, y: 0, duration: 0.3, ease });
-        gsap.to(lines[1], { rotation: 0, y: 0, duration: 0.3, ease });
+        gsap.to(lines[0]!, { rotation: 0, y: 0, duration: 0.3, ease });
+        gsap.to(lines[1]!, { rotation: 0, y: 0, duration: 0.3, ease });
       }
     }
 
@@ -269,7 +269,7 @@ const PillNav: React.FC<PillNavProps> = ({
       >
         {isRouterLink(items?.[0]?.href) ? (
           <Link
-            href={items[0].href}
+            href={items[0]!.href}
             aria-label="Home"
             onMouseEnter={handleLogoEnter}
             role="menuitem"

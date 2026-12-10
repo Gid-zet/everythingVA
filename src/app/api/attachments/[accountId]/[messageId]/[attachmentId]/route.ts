@@ -13,8 +13,9 @@ const INLINE_SAFE = new Set(["image/png", "image/jpeg", "image/gif", "image/webp
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { accountId: string; messageId: string; attachmentId: string } },
+  props: { params: Promise<{ accountId: string; messageId: string; attachmentId: string }> },
 ) {
+  const params = await props.params;
   const user = await getKindeUserForAPI();
   if (!user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

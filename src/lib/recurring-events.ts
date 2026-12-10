@@ -4,6 +4,7 @@
  */
 
 import { db } from "@/server/db";
+import { Prisma } from "@prisma/client";
 import { parseRRULE, generateOccurrences, applyExceptions, splitRecurrenceSeries, type RecurrenceRule } from "./recurrence";
 import { isBefore, isAfter, startOfDay, format } from "date-fns";
 
@@ -228,7 +229,7 @@ export async function editRecurringEvent(
         color: updates.color ?? masterEvent.color,
         isAllDay: updates.isAllDay ?? masterEvent.isAllDay,
         isRecurring: true,
-        recurrence: masterEvent.recurrence,
+        recurrence: masterEvent.recurrence ?? Prisma.JsonNull,
         recurrenceEndDate: masterEvent.recurrenceEndDate,
         recurrenceCount: masterEvent.recurrenceCount,
         timezone: masterEvent.timezone,

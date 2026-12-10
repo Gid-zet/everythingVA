@@ -5,12 +5,14 @@ import { LeadFormClient } from "./lead-form-client";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const form = await db.leadForm.findUnique({ where: { id: params.id }, select: { title: true } });
   return { title: form?.title ?? "Get in touch", robots: { index: false } };
 }
 
-export default async function LeadFormPage({ params }: { params: { id: string } }) {
+export default async function LeadFormPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const form = await db.leadForm.findUnique({
     where: { id: params.id },
     select: { id: true, title: true, intro: true, askCompany: true, askPhone: true, askMessage: true, active: true, user: { select: { firstName: true, lastName: true } } },

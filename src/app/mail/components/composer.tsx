@@ -97,7 +97,7 @@ export function Composer({
       void utils.mail.listDrafts.invalidate();
     },
   });
-  const timer = React.useRef<ReturnType<typeof setTimeout>>();
+  const timer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scheduleSave = React.useCallback(() => {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {

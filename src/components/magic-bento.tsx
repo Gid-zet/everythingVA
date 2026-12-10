@@ -378,7 +378,7 @@ const ParticleCard: React.FC<{
 };
 
 const GlobalSpotlight: React.FC<{
-  gridRef: React.RefObject<HTMLDivElement>;
+  gridRef: React.RefObject<HTMLDivElement | null>;
   disableAnimations?: boolean;
   enabled?: boolean;
   spotlightRadius?: number;
@@ -530,7 +530,7 @@ const GlobalSpotlight: React.FC<{
 
 const BentoCardGrid: React.FC<{
   children: React.ReactNode;
-  gridRef?: React.RefObject<HTMLDivElement>;
+  gridRef?: React.RefObject<HTMLDivElement | null>;
 }> = ({ children, gridRef }) => (
   <div
     className="bento-section relative grid max-w-[70rem] select-none gap-4 p-6"
