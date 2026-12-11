@@ -63,7 +63,7 @@ export function ProcurementShell({ children }: { children: React.ReactNode }) {
 
       {open && (
         <div className="fixed inset-0 z-40 md:hidden">
-          <button className="absolute inset-0 bg-black/40" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <button data-glass-skip="" className="absolute inset-0 bg-black/40" aria-label="Close menu" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 w-64 border-r bg-sidebar">
             <div className="flex items-center justify-between border-b px-5 py-4">
               <p className="truncate text-sm font-semibold">{data?.workspace.name ?? "Procurement"}</p>

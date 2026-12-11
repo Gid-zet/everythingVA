@@ -27,6 +27,9 @@ const DrawerOverlay = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Overlay>
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
+    // Glass pictures the page as it is, not this dim (as the kit's own dialog backdrop): a
+    // picture taken while it is open would keep the glass under it dark after it closes.
+    data-glass-skip=""
     ref={ref}
     className={cn("fixed inset-0 z-50 bg-black/80", className)}
     {...props}

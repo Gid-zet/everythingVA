@@ -66,6 +66,7 @@ export function AttachmentList({
           role="dialog"
           aria-modal="true"
           aria-label={preview.name}
+          data-glass-skip=""
           className="fixed inset-0 z-50 flex flex-col bg-black/80 p-4 backdrop-blur-xs"
           onClick={() => setPreview(null)}
         >

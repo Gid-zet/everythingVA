@@ -19,7 +19,7 @@ import {
 
 /** The kit's select trigger is 48 px with 15 px text; in forms it matches the glass inputs (40 px, 16 px medium text). */
 export const SELECT_IN_FORM =
-  "[&>button]:h-10! [&>button]:gap-2! [&>button]:pl-4! [&>button]:text-base!";
+  "[&>button]:h-10! [&>button]:gap-2! [&>button]:whitespace-nowrap! [&>button]:pl-4! [&>button]:text-base!";
 
 /** UI SDK's select has no "empty" option; the empty string travels under this value. */
 const EMPTY = "__empty__";
@@ -99,13 +99,63 @@ export function layoutOf(className = "") {
  * width wins, as in Tailwind), full width when it had none. They go on a box of ours rather than on
  * the kit's select, whose own `w-64` would otherwise compete with them; the select fills the box.
  */
-export function selectBoxOf(className = "") {
+export function selectBoxOf(className = ""): {
+  className: string;
+  style?: React.CSSProperties;
+} {
   const layout = layoutOf(className);
-  return cn(
-    "min-w-0",
-    /(^|\s|:)(w-|flex-1|grow)/.test(layout) ? "" : "w-full",
-    layout,
-  );
+  // A width in px was sized for the old 14 px text: it is now the least the select takes, and it
+  // grows to fit its value rather than wrap it.
+  const fixed = /(^|\s)w-\[(\d+(?:\.\d+)?)px\](?=\s|$)/.exec(layout);
+  if (fixed)
+    return {
+      className: cn("w-fit min-w-0", layout.replace(fixed[0], " ")),
+      style: { minWidth: `${fixed[2]}px` },
+    };
+  return {
+    className: cn(
+      "min-w-0",
+      /(^|\s|:)(w-|flex-1|grow)/.test(layout) ? "" : "w-full",
+      layout,
+    ),
+  };
+}
+
+/**
+ * The SDK shows the chosen option in the trigger as its plain text, so parts of a label laid out
+ * side by side (a name, then an email) would run together ("Workama@…"). This puts a " · " between
+ * them, for screen readers and the trigger only: the list shows the label as it was.
+ */
+export function spacedLabel(node: React.ReactNode): React.ReactNode {
+  if (!React.isValidElement(node)) return node;
+  const props = node.props as { children?: React.ReactNode };
+  const kids = React.Children.toArray(props.children);
+  if (kids.length === 1 && React.isValidElement(kids[0]))
+    return React.cloneElement(node, {}, spacedLabel(kids[0]));
+  if (kids.length < 2) return node;
+  const out: React.ReactNode[] = [];
+  let before = false;
+  kids.forEach((kid, i) => {
+    const text = hasText(kid);
+    if (text && before)
+      out.push(
+        <span key={`gap-${i}`} className="sr-only">
+          {" · "}
+        </span>,
+      );
+    out.push(kid);
+    before ||= text;
+  });
+  return React.cloneElement(node, {}, ...out);
+}
+
+function hasText(node: React.ReactNode): boolean {
+  if (typeof node === "string") return node.trim() !== "";
+  if (typeof node === "number") return true;
+  if (!React.isValidElement(node)) return false;
+  return React.Children.toArray(
+    (node.props as { children?: React.ReactNode }).children,
+  ).some(hasText);
 }
 
 export type GlassSelectFieldProps = NativeRest<HTMLSelectElement> & {
@@ -144,10 +194,10 @@ export function GlassSelectField({
         : String(value);
   const text = label ?? aria["aria-label"] ?? name ?? "Choose";
   return (
-    <div className={selectBoxOf(className)}>
+    <div {...selectBoxOf(className)}>
       <GlassSelect
         label={label ? text : <span className="sr-only">{text}</span>}
-        options={options}
+        options={options.map((o) => ({ ...o, label: spacedLabel(o.label) }))}
         value={options.some((o) => o.value === current) ? current : null}
         onValueChange={(next) =>
           onChange?.(
@@ -277,7 +327,16 @@ function startFor(type: DateType, min?: string, max?: string) {
   const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   let start =
     type === "time" ? "09:00" : type === "date" ? day : `${day}T09:00`;
-  if (min && start < min) start = min;
+  if (min && start < min) {
+    // The next whole hour from `min`: when `min` is "now", `min` itself is past by the time the
+    // value is checked (a snooze time must lie ahead).
+    const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(min);
+    if (type === "datetime-local" && m && m[3] !== "00") {
+      const next = new Date(`${m[1]}T${m[2]}:00`);
+      next.setHours(next.getHours() + 1);
+      start = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:00`;
+    } else start = min;
+  }
   if (max && start > max) start = max;
   return start;
 }

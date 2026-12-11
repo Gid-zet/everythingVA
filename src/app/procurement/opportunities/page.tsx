@@ -118,7 +118,7 @@ function OpportunitiesInner() {
             setParam("q", search.trim(), "");
           }}
         >
-          <Input start={<Search className="size-4" />} type="search" className={inputClass} placeholder="Search title, issuer or reference" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input start={<Search className="size-4" />} className={inputClass} placeholder="Search title, issuer or reference" value={search} onChange={(e) => setSearch(e.target.value)} />
         </form>
         <GlassSelectField className={`${inputClass} w-auto`} value={filters.status} onChange={(e) => setParam("status", e.target.value, "active")} aria-label="Status">
           <option value="active">Active pipeline</option>

@@ -268,7 +268,14 @@ export default function CalendarPage() {
   const failing = events.data?.errors ?? [];
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-3">
+    <div
+      className="flex h-full flex-col gap-4 overflow-x-hidden overflow-y-auto p-3"
+      // The search field's glass reaches past the sidebar's edge, and focusing it would scroll the
+      // sidebar sideways (overflow-x: hidden still lets the browser scroll it): keep it flush.
+      onScroll={(e) => {
+        if (e.currentTarget.scrollLeft) e.currentTarget.scrollLeft = 0;
+      }}
+    >
       <Button className="h-10 justify-start gap-2 rounded-xl shadow-xs" onClick={() => setEditor({ open: true })} disabled={!hasCalendars}>
         <Plus className="size-4" /> New event
         <kbd className="ml-auto rounded border border-white/20 px-1.5 font-sans text-[10px] opacity-70 dark:border-black/20">C</kbd>
@@ -277,7 +284,13 @@ export default function CalendarPage() {
       <div className="relative">
         <Input
           start={<Search className="size-4" />}
-          type="search"
+          end={
+            query ? (
+              <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
+                <X className="size-4" />
+              </button>
+            ) : undefined
+          }
           id="calendar-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -285,11 +298,6 @@ export default function CalendarPage() {
           className="h-9 rounded-lg border-transparent bg-muted/60 pl-8 text-[13px] shadow-none focus-visible:bg-background"
           aria-label="Search events"
         />
-        {query && (
-          <button type="button" onClick={() => setQuery("")} className="absolute right-2 top-2.5 text-muted-foreground" aria-label="Clear search">
-            <X className="size-4" />
-          </button>
-        )}
       </div>
 
       {debounced.length >= 2 ? (
@@ -399,7 +407,7 @@ export default function CalendarPage() {
       <aside className="hidden w-[272px] shrink-0 border-r bg-sidebar lg:block">{sidebar}</aside>
       {sidebarOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Calendars">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setSidebarOpen(false)} />
+          <div data-glass-skip="" className="absolute inset-0 bg-black/30" onClick={() => setSidebarOpen(false)} />
           <div className="absolute inset-y-0 left-0 w-[290px] bg-sidebar shadow-xl">{sidebar}</div>
         </div>
       )}

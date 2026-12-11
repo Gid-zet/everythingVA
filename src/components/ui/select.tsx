@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { SELECT_IN_FORM, selectBoxOf } from "@/components/glass/fields";
+import { SELECT_IN_FORM, selectBoxOf, spacedLabel } from "@/components/glass/fields";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 
 /**
@@ -101,12 +101,12 @@ function Select({
   const { items, trigger, placeholder } = read(children, { items: [] });
   const label = trigger?.["aria-label"] ?? name ?? "Choose";
   return (
-    <div className={selectBoxOf(trigger?.className)}>
+    <div {...selectBoxOf(trigger?.className)}>
       <GlassSelect
         label={<span className="sr-only">{label}</span>}
         options={items.map((i) => ({
           value: i.value,
-          label: i.children,
+          label: spacedLabel(i.children),
           disabled: i.disabled,
         }))}
         value={value === undefined ? undefined : value || null}

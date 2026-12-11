@@ -37,11 +37,21 @@ function PopoverTrigger({ asChild, children, className, disabled }: TriggerProps
   const popup = React.useContext(PopupContext)
   const anchor = popup ? <GlassPopupAnchor popup={popup} /> : null
   if (asChild && React.isValidElement(children)) {
-    const child = children as React.ReactElement<{ className?: string; children?: React.ReactNode }>
+    const child = children as React.ReactElement<{ className?: string; children?: React.ReactNode; variant?: string }>
+    // A ghost or link button (a toolbar's) stays plain at rest, as its neighbours do; the glass
+    // shows only while the popup swells out of it.
+    const quiet = child.props.variant === "ghost" || child.props.variant === "link"
     // The anchor's glass is drawn in its first child, which must sit in a positioned control.
     const host = React.cloneElement(
       child,
-      { "data-glass-host": "", className: cn("relative", child.props.className) } as Record<string, unknown>,
+      {
+        "data-glass-host": "",
+        className: cn(
+          "relative",
+          quiet && "[&>canvas]:opacity-0! [&>canvas]:transition-opacity data-[open]:[&>canvas]:opacity-100!",
+          child.props.className,
+        ),
+      } as Record<string, unknown>,
       anchor,
       child.props.children,
     )

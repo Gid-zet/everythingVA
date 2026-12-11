@@ -116,7 +116,7 @@ const ActualComponent = ({
     <>
       {mounted && (
         <KBarPortal>
-          <KBarPositioner className="scrollbar-hide fixed inset-0 z-99999 bg-black/40 p-0! backdrop-blur-xs dark:bg-black/60">
+          <KBarPositioner data-glass-skip="" className="scrollbar-hide fixed inset-0 z-99999 bg-black/40 p-0! backdrop-blur-xs dark:bg-black/60">
             <KBarAnimator className="relative mt-64! w-full max-w-[600px] -translate-y-12! overflow-hidden rounded-lg border bg-white text-foreground shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
               <div className="bg-white dark:bg-gray-800">
                 <div className="border-x-0 border-b-2 dark:border-gray-700">
