@@ -72,13 +72,17 @@ function ToolbarButton({
         <Button
           variant="ghost"
           size={label ? "sm" : "icon"}
-          className={label ? "h-8 gap-1.5 px-2.5 text-[13px]" : "size-8"}
+          className={
+            label
+              ? "h-8 shrink-0 gap-1.5 px-2.5 text-[13px] @max-md:size-7 @max-md:px-0"
+              : "size-8 shrink-0 @max-md:size-7"
+          }
           disabled={disabled}
           onClick={onClick}
           aria-label={label ? undefined : hint}
         >
           {icon}
-          {label}
+          {label && <span className="@max-md:sr-only">{label}</span>}
         </Button>
       </TooltipTrigger>
       <TooltipContent>
@@ -120,9 +124,10 @@ export function ThreadDisplay() {
     : [];
 
   return (
-    <div className="flex h-full flex-col bg-background">
-      {/* Toolbar */}
-      <div className="flex h-[52px] items-center gap-1 border-b px-3">
+    <div className="@container flex h-full flex-col bg-background">
+      {/* Toolbar. In a pane narrower than 28rem (768 px screens) its buttons go icon-only and
+          smaller, so that all of them fit. */}
+      <div className="flex h-[52px] items-center gap-1 border-b px-3 @max-md:gap-0.5 @max-md:px-2">
         {mode === "active" && (
           <>
             <ToolbarButton
@@ -140,11 +145,11 @@ export function ThreadDisplay() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-8 gap-1.5 px-2.5 text-[13px]"
+                className="h-8 shrink-0 gap-1.5 px-2.5 text-[13px] @max-md:size-7 @max-md:px-0"
                 disabled={!thread}
               >
                 <AlarmClock className="size-4" />
-                Snooze
+                <span className="@max-md:sr-only">Snooze</span>
               </Button>
             </SnoozeMenu>
           </>
@@ -202,7 +207,7 @@ export function ThreadDisplay() {
             onClick={() => threadId && void actions.spam([threadId])}
           />
         ) : null}
-        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
+        <span className="mx-1 h-5 w-px shrink-0 bg-border @max-md:mx-0.5" aria-hidden />
         <ToolbarButton
           icon={
             <Star
@@ -238,15 +243,15 @@ export function ThreadDisplay() {
           onClick={() => setAddingTask(true)}
         />
         {mode === "snoozed" && thread?.snoozedUntil && (
-          <span className="ml-1 inline-flex items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-medium text-brand">
-            <AlarmClock className="size-3" />
-            {format(new Date(thread.snoozedUntil), "EEE, MMM d 'at' h:mm a")}
+          <span className="ml-1 inline-flex min-w-0 items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-medium text-brand">
+            <AlarmClock className="size-3 shrink-0" />
+            <span className="truncate">{format(new Date(thread.snoozedUntil), "EEE, MMM d 'at' h:mm a")}</span>
           </span>
         )}
 
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {thread && idx !== -1 && (
-            <span className="mr-2 text-[11px] tabular-nums text-muted-foreground">
+            <span className="mr-2 text-[11px] tabular-nums text-muted-foreground @max-md:hidden">
               {idx + 1} of {threads.length}
             </span>
           )}
@@ -255,7 +260,7 @@ export function ThreadDisplay() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8"
+                className="size-8 @max-md:size-7"
                 disabled={idx <= 0}
                 onClick={() => go(-1)}
                 aria-label="Previous thread"
@@ -272,7 +277,7 @@ export function ThreadDisplay() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8"
+                className="size-8 @max-md:size-7"
                 disabled={idx === -1 || idx >= threads.length - 1}
                 onClick={() => go(1)}
                 aria-label="Next thread"
@@ -289,7 +294,7 @@ export function ThreadDisplay() {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-8"
+                className="size-8 @max-md:size-7"
                 disabled={!threadId}
                 onClick={() => setThreadId(undefined)}
                 aria-label="Close thread"

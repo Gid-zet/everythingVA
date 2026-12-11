@@ -262,6 +262,17 @@ export default function CalendarPage() {
         : view === "day"
           ? format(date, "EEEE, MMMM d")
           : `${format(date, "MMM d")} – ${format(addDays(date, AgendaDaysToShow - 1), "MMM d, yyyy")}`;
+  // Phones have room for about 90 px of title beside the controls.
+  const shortTitle =
+    view === "month"
+      ? format(date, "MMM yyyy")
+      : view === "week"
+        ? isSameMonth(startOfWeek(date), endOfWeek(date))
+          ? format(date, "MMM yyyy")
+          : `${format(startOfWeek(date), "MMM")} – ${format(endOfWeek(date), "MMM")}`
+        : view === "day"
+          ? format(date, "EEE, MMM d")
+          : `${format(date, "MMM d")} – ${format(addDays(date, AgendaDaysToShow - 1), "MMM d")}`;
 
   const accounts = overview.data?.accounts ?? [];
   const hasCalendars = accounts.some((a) => a.calendars.length > 0);
@@ -377,6 +388,11 @@ export default function CalendarPage() {
           </div>
 
           <div className="mt-auto space-y-2 border-t pt-3">
+            {/* On phones the header has no room for the theme toggle, so it lives here. */}
+            <div className="flex items-center justify-between pl-3 text-[13px] font-medium sm:hidden">
+              Theme
+              <ModeToggle />
+            </div>
             <Button variant="ghost" size="sm" className="w-full justify-start gap-2" onClick={() => sync.mutate()} disabled={sync.isPending || !accounts.length}>
               <RefreshCw className={cn("size-4", sync.isPending && "animate-spin")} />
               {sync.isPending ? "Syncing…" : "Sync calendars"}
@@ -413,24 +429,27 @@ export default function CalendarPage() {
       )}
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
-          <Button variant="ghost" size="icon" className="size-9 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open calendars">
+        <header className="flex h-14 shrink-0 items-center gap-1 border-b px-2 sm:gap-2 sm:px-4">
+          <Button variant="ghost" size="icon" className="size-8 shrink-0 sm:size-9 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open calendars">
             <Menu className="size-4" />
           </Button>
-          <Button variant="outline" size="sm" className="h-8" onClick={() => setDate(new Date())}>
+          <Button variant="outline" size="sm" className="h-8 shrink-0 max-sm:px-3!" onClick={() => setDate(new Date())}>
             Today
           </Button>
-          <div className="flex">
-            <Button variant="ghost" size="icon" className="size-8" onClick={() => step(-1)} aria-label="Previous">
+          <div className="flex shrink-0">
+            <Button variant="ghost" size="icon" className="size-7 sm:size-8" onClick={() => step(-1)} aria-label="Previous">
               <ChevronLeft className="size-4" />
             </Button>
-            <Button variant="ghost" size="icon" className="size-8" onClick={() => step(1)} aria-label="Next">
+            <Button variant="ghost" size="icon" className="size-7 sm:size-8" onClick={() => step(1)} aria-label="Next">
               <ChevronRight className="size-4" />
             </Button>
           </div>
-          <h1 className="min-w-0 truncate text-[15px] font-semibold tracking-tight sm:text-lg">{title}</h1>
+          <h1 className="min-w-0 truncate text-[15px] font-semibold tracking-tight sm:text-lg">
+            <span className="sm:hidden">{shortTitle}</span>
+            <span className="hidden sm:inline">{title}</span>
+          </h1>
           {events.isFetching && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Loading events" />}
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <div className="hidden rounded-lg bg-muted p-0.5 sm:flex" role="tablist" aria-label="View">
               {VIEWS.map((v) => (
                 <button
@@ -460,7 +479,9 @@ export default function CalendarPage() {
                 </option>
               ))}
             </GlassSelectField>
-            <ModeToggle />
+            <div className="hidden sm:flex">
+              <ModeToggle />
+            </div>
           </div>
         </header>
 
