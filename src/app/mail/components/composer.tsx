@@ -3,7 +3,7 @@
 import React from "react";
 import { format } from "date-fns";
 import { Forward, Paperclip, Reply, ReplyAll } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import { api, type RouterOutputs } from "@/trpc/react";
 import { cn } from "@/lib/utils";

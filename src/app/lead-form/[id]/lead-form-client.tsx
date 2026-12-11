@@ -1,6 +1,8 @@
 "use client";
 import React from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { GlassCheckboxField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"];
 const field = "mt-1 w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm outline-hidden transition focus:border-foreground/40 focus:ring-2 focus:ring-ring/20";
@@ -61,22 +63,22 @@ export function LeadFormClient({ id, owner, askCompany, askPhone, askMessage }: 
     <form onSubmit={submit} className="mt-6 space-y-3">
       <label className="block text-[13px] font-medium">
         Name
-        <input name="name" required maxLength={160} autoComplete="name" className={field} />
+        <Input name="name" required maxLength={160} autoComplete="name" className={field} />
       </label>
       <label className="block text-[13px] font-medium">
         Work email
-        <input name="email" type="email" required maxLength={254} autoComplete="email" className={field} />
+        <Input name="email" type="email" required maxLength={254} autoComplete="email" className={field} />
       </label>
       {askCompany && (
         <label className="block text-[13px] font-medium">
           Company
-          <input name="company" maxLength={160} autoComplete="organization" className={field} />
+          <Input name="company" maxLength={160} autoComplete="organization" className={field} />
         </label>
       )}
       {askPhone && (
         <label className="block text-[13px] font-medium">
           Phone <span className="font-normal text-muted-foreground">(optional)</span>
-          <input name="phone" type="tel" maxLength={60} autoComplete="tel" className={field} />
+          <Input name="phone" type="tel" maxLength={60} autoComplete="tel" className={field} />
         </label>
       )}
       {askMessage && (
@@ -93,7 +95,7 @@ export function LeadFormClient({ id, owner, askCompany, askPhone, askMessage }: 
         </label>
       </div>
       <label className="flex items-start gap-2 text-[13px] text-muted-foreground">
-        <input name="consent" type="checkbox" required className="mt-0.5 size-4 accent-foreground" />
+        <GlassCheckboxField name="consent" required className="mt-0.5 size-4 accent-foreground" />
         <span>I agree that {owner} may store these details and contact me about my enquiry. I can ask for them to be deleted at any time.</span>
       </label>
       {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">{error}</p>}

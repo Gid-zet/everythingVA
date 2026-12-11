@@ -3,7 +3,7 @@
 import React from "react";
 import { addDays, format, isSameDay } from "date-fns";
 import { CalendarDays, Check, ExternalLink, HelpCircle, MapPin, Pencil, Repeat, Trash2, Users, Video, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import { api } from "@/trpc/react";
 import { Button } from "@/components/ui/button";

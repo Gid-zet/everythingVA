@@ -1,12 +1,14 @@
 "use client";
 import React from "react";
 import { BookOpen, FileText, Loader2, Lock, ShieldCheck, Trash2, Upload, Eye, History } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, type RouterOutputs } from "@/trpc/react";
 import { CATEGORY_LABELS } from "@/server/procurement/types";
 import { EmptyState, Field, PageHeader, VerificationBadge, formatDate, inputClass } from "../components/bits";
+import { GlassCheckboxField, GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 type Doc = RouterOutputs["procurement"]["documents"][number];
 type Category = keyof typeof CATEGORY_LABELS;
@@ -57,7 +59,7 @@ export default function KnowledgePage() {
       />
 
       <label className="mb-4 inline-flex items-center gap-2 text-xs text-muted-foreground">
-        <input type="checkbox" checked={showOld} onChange={(e) => setShowOld(e.target.checked)} /> Show earlier versions
+        <GlassCheckboxField checked={showOld} onChange={(e) => setShowOld(e.target.checked)} /> Show earlier versions
       </label>
 
       {isLoading ? (
@@ -222,20 +224,20 @@ function UploadDialog({ replace, onClose }: { replace?: Doc; onClose: () => void
             </Field>
           )}
           <Field label="Name">
-            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Defaults to the file name" required={mode === "text" && !replace} />
+            <Input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Defaults to the file name" required={mode === "text" && !replace} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Category">
-              <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+              <GlassSelectField className={inputClass} value={category} onChange={(e) => setCategory(e.target.value as Category)}>
                 {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </Field>
             <Field label="Expires" hint="Certificates and insurance">
-              <input type="date" className={inputClass} value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
+              <GlassDateField type="date" className={inputClass} value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} />
             </Field>
           </div>
           <p className="text-[11px] text-muted-foreground">New documents start unverified. An admin verifies them after checking the original.</p>

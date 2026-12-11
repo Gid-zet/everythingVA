@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { PRIORITIES, STATUSES, TaskCheck, formatDue } from "./bits";
 import { QuickAdd } from "./quick-add";
 import { localToday, type Task, type TaskStore } from "./store";
+import { GlassDateField, GlassSelectField } from "@/components/glass/fields";
 
 const REPEATS = [
   { label: "Doesn't repeat", value: "" },
@@ -116,37 +117,37 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
 
           <div className="space-y-2.5 rounded-xl border p-4">
             <Row icon={CircleDot} label="Status">
-              <select className={field} value={task.status} onChange={(e) => update({ status: e.target.value as Task["status"] })}>
+              <GlassSelectField className={field} value={task.status} onChange={(e) => update({ status: e.target.value as Task["status"] })}>
                 {STATUSES.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </Row>
             <Row icon={Flag} label="Priority">
-              <select className={field} value={task.priority} onChange={(e) => update({ priority: e.target.value as Task["priority"] })}>
+              <GlassSelectField className={field} value={task.priority} onChange={(e) => update({ priority: e.target.value as Task["priority"] })}>
                 {PRIORITIES.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.label}
                     {p.short ? ` (${p.short})` : ""}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </Row>
             <Row icon={Folder} label="Project">
-              <select className={field} value={task.projectId ?? ""} onChange={(e) => update({ projectId: e.target.value || null })}>
+              <GlassSelectField className={field} value={task.projectId ?? ""} onChange={(e) => update({ projectId: e.target.value || null })}>
                 <option value="">Inbox</option>
                 {store.projects.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </Row>
             <Row icon={CalendarDays} label="Due">
               <div className="flex gap-2">
-                <input
+                <GlassDateField
                   type="date"
                   className={field}
                   value={task.dueDate ?? ""}
@@ -155,7 +156,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
                     update({ dueDate: d, dueTime: d ? task.dueTime : null, dueAt: d ? dueInstant(d, task.dueTime) : null });
                   }}
                 />
-                <input
+                <GlassDateField
                   type="time"
                   className={cn(field, "w-32")}
                   value={task.dueTime ?? ""}
@@ -167,7 +168,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
               {task.dueDate && <p className="mt-1 text-[11px] text-muted-foreground">{formatDue(task.dueDate, today)}</p>}
             </Row>
             <Row icon={Repeat} label="Repeat">
-              <select
+              <GlassSelectField
                 className={field}
                 value={task.recurrence ?? ""}
                 onChange={(e) => update({ recurrence: e.target.value || null, ...(e.target.value && !task.dueDate ? { dueDate: today } : {}) })}
@@ -178,10 +179,10 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
                     {r.label}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </Row>
             <Row icon={Bell} label="Reminder">
-              <select
+              <GlassSelectField
                 className={field}
                 value={task.reminderMinutes === null ? "" : String(task.reminderMinutes)}
                 disabled={!task.dueDate}
@@ -192,7 +193,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
               <p className="mt-1 text-[11px] text-muted-foreground">
                 {!task.dueDate
                   ? "Set a due date to get a reminder"
@@ -204,7 +205,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
               </p>
             </Row>
             <Row icon={Clock} label="Estimate">
-              <select className={field} value={task.estimateMinutes ?? ""} onChange={(e) => update({ estimateMinutes: e.target.value ? Number(e.target.value) : null })}>
+              <GlassSelectField className={field} value={task.estimateMinutes ?? ""} onChange={(e) => update({ estimateMinutes: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">None</option>
                 {[15, 30, 45, 60, 90, 120, 180, 240, 480].map((m) => (
                   <option key={m} value={m}>
@@ -212,7 +213,7 @@ export function TaskDetail({ task, store, onClose, onOpen }: { task: Task | null
                   </option>
                 ))}
                 {task.estimateMinutes && ![15, 30, 45, 60, 90, 120, 180, 240, 480].includes(task.estimateMinutes) && <option value={task.estimateMinutes}>{task.estimateMinutes}m</option>}
-              </select>
+              </GlassSelectField>
             </Row>
             <Row icon={Tag} label="Labels">
               <ChipsInput value={task.labels} onChange={(labels) => update({ labels: labels.map((l) => l.toLowerCase().replace(/^@/, "")) })} placeholder="Add a label" />

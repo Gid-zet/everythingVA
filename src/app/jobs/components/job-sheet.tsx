@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { CalendarPlus, ChevronDown, Copy, Download, ExternalLink, FileText, Loader2, Mail, MessageSquareText, Printer, ScrollText, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 import { markdownToHtml } from "@/lib/jobs/markdown";
 import { STAGES, type DocKind, type Job, type JobDoc, type JobsStore } from "./store";
 import { CompanyMark, MatchRing, Stars, daysAgo } from "./jobs-app";
+import { GlassDateField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const chipBtn = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
@@ -96,11 +98,11 @@ export function JobSheet({ store, job, onClose, onNeedCv }: { store: JobsStore; 
             <div className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
               <label className="text-muted-foreground">
                 Applied
-                <input type="date" value={toInput(job.appliedAt)} onChange={(e) => store.update({ id: job.id, appliedAt: e.target.value ? new Date(`${e.target.value}T12:00:00`) : null })} className={cn(field, "mt-0.5 py-1.5 text-[12px]")} />
+                <GlassDateField type="date" value={toInput(job.appliedAt)} onChange={(e) => store.update({ id: job.id, appliedAt: e.target.value ? new Date(`${e.target.value}T12:00:00`) : null })} className={cn(field, "mt-0.5 py-1.5 text-[12px]")} />
               </label>
               <label className="text-muted-foreground">
                 Closes
-                <input type="date" value={toInput(job.deadline)} onChange={(e) => store.update({ id: job.id, deadline: e.target.value ? new Date(`${e.target.value}T23:59:00`) : null })} className={cn(field, "mt-0.5 py-1.5 text-[12px]")} />
+                <GlassDateField type="date" value={toInput(job.deadline)} onChange={(e) => store.update({ id: job.id, deadline: e.target.value ? new Date(`${e.target.value}T23:59:00`) : null })} className={cn(field, "mt-0.5 py-1.5 text-[12px]")} />
               </label>
             </div>
           </div>
@@ -146,7 +148,7 @@ export function JobSheet({ store, job, onClose, onNeedCv }: { store: JobsStore; 
 
           <section className="space-y-2.5 border-b p-5">
             <p className="text-[13px] font-semibold">Application documents</p>
-            <input value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={800} placeholder="Optional: anything to emphasise, e.g. my payroll migration project" className={cn(field, "text-[13px]")} />
+            <Input value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={800} placeholder="Optional: anything to emphasise, e.g. my payroll migration project" className={cn(field, "text-[13px]")} />
             <div className="grid grid-cols-2 gap-2">
               {DOCS.map(({ kind, label, icon: Icon }) => (
                 <button key={kind} disabled={!!writing || !hasDesc} onClick={() => write(kind)} className={cn(chipBtn, "justify-center py-2")}>
@@ -173,7 +175,7 @@ export function JobSheet({ store, job, onClose, onNeedCv }: { store: JobsStore; 
           <section className="space-y-2.5 border-b p-5">
             <p className="text-[13px] font-semibold">Next step</p>
             <div className="flex gap-2">
-              <input
+              <Input
                 defaultValue={job.nextAction ?? ""}
                 key={`na-${job.id}`}
                 onBlur={(e) => e.target.value !== (job.nextAction ?? "") && store.update({ id: job.id, nextAction: e.target.value || null })}
@@ -181,7 +183,7 @@ export function JobSheet({ store, job, onClose, onNeedCv }: { store: JobsStore; 
                 maxLength={300}
                 className={cn(field, "text-[13px]")}
               />
-              <input type="date" value={toInput(job.nextActionAt)} onChange={(e) => store.update({ id: job.id, nextActionAt: e.target.value ? new Date(`${e.target.value}T12:00:00`) : null })} className={cn(field, "w-40 text-[13px]")} aria-label="Next step date" />
+              <GlassDateField type="date" value={toInput(job.nextActionAt)} onChange={(e) => store.update({ id: job.id, nextActionAt: e.target.value ? new Date(`${e.target.value}T12:00:00`) : null })} className={cn(field, "w-40 text-[13px]")} aria-label="Next step date" />
             </div>
             <div className="flex flex-wrap gap-2">
               <button
@@ -192,8 +194,8 @@ export function JobSheet({ store, job, onClose, onNeedCv }: { store: JobsStore; 
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input defaultValue={job.contactName ?? ""} key={`cn-${job.id}`} onBlur={(e) => e.target.value !== (job.contactName ?? "") && store.update({ id: job.id, contactName: e.target.value || null })} placeholder="Recruiter / contact" maxLength={160} className={cn(field, "text-[13px]")} />
-              <input
+              <Input defaultValue={job.contactName ?? ""} key={`cn-${job.id}`} onBlur={(e) => e.target.value !== (job.contactName ?? "") && store.update({ id: job.id, contactName: e.target.value || null })} placeholder="Recruiter / contact" maxLength={160} className={cn(field, "text-[13px]")} />
+              <Input
                 defaultValue={job.contactEmail ?? ""}
                 key={`ce-${job.id}`}
                 type="email"

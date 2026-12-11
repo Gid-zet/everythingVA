@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { CheckCircle2, Loader2, Plus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";

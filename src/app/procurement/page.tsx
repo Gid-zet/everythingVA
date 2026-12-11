@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { api } from "@/trpc/react";
 import { cn } from "@/lib/utils";
 import { localDateTime } from "@/components/add-as-task";
@@ -57,7 +57,7 @@ export default function ProcurementDashboard() {
     onSuccess: (t) => {
       void utils.tasks.invalidate();
       toast.success("Best match added to your tasks", {
-        action: { label: "Open", onClick: () => (window.location.href = `/tasks?view=all&task=${t.id}`) },
+        action: { label: "Open", onAction: () => (window.location.href = `/tasks?view=all&task=${t.id}`) },
       });
     },
     onError: (e) => toast.error(e.message),

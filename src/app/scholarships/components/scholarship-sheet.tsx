@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { CalendarPlus, Check, ExternalLink, FileText, Loader2, Plus, RefreshCw, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,8 @@ import { deadlineStatus } from "@/lib/scholarships/core";
 import { ESSAY_KINDS, STAGES, type Item, type Requirement, type ScholarshipsStore, type WriteInput } from "./store";
 import { DeadlinePill } from "./scholarships-app";
 import { EssayEditor } from "./dialogs";
+import { GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
@@ -92,7 +94,7 @@ export function ScholarshipSheet({ store, item, onClose, onNeedProfile }: { stor
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]">
               <label className="flex items-center gap-1.5 text-muted-foreground">
                 Deadline
-                <input
+                <GlassDateField
                   type="date"
                   value={item.deadline ? new Date(item.deadline).toISOString().slice(0, 10) : ""}
                   onChange={(e) => store.update({ id: item.id, deadline: e.target.value ? new Date(`${e.target.value}T12:00:00Z`) : null })}
@@ -185,7 +187,7 @@ export function ScholarshipSheet({ store, item, onClose, onNeedProfile }: { stor
               }}
               className="flex gap-2"
             >
-              <input value={newReq} onChange={(e) => setNewReq(e.target.value)} placeholder="Add a requirement, e.g. 2 reference letters" maxLength={300} className={cn(field, "text-[13px]")} />
+              <Input value={newReq} onChange={(e) => setNewReq(e.target.value)} placeholder="Add a requirement, e.g. 2 reference letters" maxLength={300} className={cn(field, "text-[13px]")} />
               <button className={chip} aria-label="Add requirement">
                 <Plus className="size-3.5" />
               </button>
@@ -205,21 +207,21 @@ export function ScholarshipSheet({ store, item, onClose, onNeedProfile }: { stor
               </div>
             )}
             <div className="grid gap-2 sm:grid-cols-2">
-              <select value={kind} onChange={(e) => setKind(e.target.value as WriteInput["kind"])} className={cn(field, "text-[13px]")} aria-label="Essay type">
+              <GlassSelectField value={kind} onChange={(e) => setKind(e.target.value as WriteInput["kind"])} className={cn(field, "text-[13px]")} aria-label="Essay type">
                 {ESSAY_KINDS.map((k) => (
                   <option key={k.id} value={k.id}>
                     {k.label}
                   </option>
                 ))}
-              </select>
-              <select value={fromEssay} onChange={(e) => setFromEssay(e.target.value)} className={cn(field, "text-[13px]")} aria-label="Start from">
+              </GlassSelectField>
+              <GlassSelectField value={fromEssay} onChange={(e) => setFromEssay(e.target.value)} className={cn(field, "text-[13px]")} aria-label="Start from">
                 <option value="">Write from scratch</option>
                 {library.map((e) => (
                   <option key={e.id} value={e.id}>
                     Adapt: {e.title.slice(0, 60)}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </div>
             <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={2} maxLength={2000} placeholder="Essay question (optional)" className={cn(field, "text-[13px]")} />
             <button disabled={writing} onClick={write} className="flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-60">

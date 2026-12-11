@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { ArrowRight, Bell, CalendarClock, CalendarDays, CalendarRange, CheckCircle2, Flame, Hash, Inbox, LayoutGrid, List, ListTodo, Loader2, Mail, Plus, Tag, Trophy, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
@@ -16,6 +16,7 @@ import { TaskDetail } from "./task-detail";
 import { TaskRow } from "./task-row";
 import dynamic from "next/dynamic";
 import { ProgressCard } from "./progress-card";
+import { Input } from "@/components/ui/input";
 
 // The progress page carries a chart library; load it only when opened.
 const RemindersPanel = dynamic(() => import("./reminders-panel").then((m) => m.RemindersPanel), {
@@ -98,7 +99,7 @@ function TasksAppInner({ store }: { store: TaskStore }) {
     store.update({ id: t.id, status: done ? "todo" : "done", today });
     if (!done)
       toast.success(t.recurrence ? `Completed “${t.title}”. Moved to its next date.` : `Completed “${t.title}”`, {
-        action: t.recurrence ? undefined : { label: "Undo", onClick: () => store.update({ id: t.id, status: t.status, today }) },
+        action: t.recurrence ? undefined : { label: "Undo", onAction: () => store.update({ id: t.id, status: t.status, today }) },
       });
   };
 
@@ -481,7 +482,7 @@ function Sidebar({
                 setAdding(false);
               }}
             >
-              <input
+              <Input
                 autoFocus
                 value={name}
                 onChange={(e) => setName(e.target.value)}

@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { createPortal } from "react-dom";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { api } from "@/trpc/react";
 import type { Reward } from "@/server/tasks/rewards";
 

@@ -19,7 +19,7 @@ import {
   ChevronRightIcon,
   PlusIcon,
 } from "lucide-react"
-import { toast } from "sonner"
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import {
   addHoursToDate,
@@ -39,12 +39,11 @@ import {
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  GlassDropdownMenu,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+  GlassDropdownMenuTrigger,
+} from "@/components/liquid-glass/glass-dropdown-menu"
 
 export interface EventCalendarProps {
   events?: CalendarEvent[]
@@ -176,7 +175,6 @@ export function EventCalendar({
       // Show toast notification when an event is updated
       toast(`Event "${event.title}" updated`, {
         description: format(new Date(event.start), "MMM d, yyyy"),
-        position: "bottom-left",
       })
     } else {
       // console.log("Creating new event:", event) 
@@ -187,7 +185,6 @@ export function EventCalendar({
       // Show toast notification when an event is added
       toast(`Event "${event.title}" added`, {
         description: format(new Date(event.start), "MMM d, yyyy"),
-        position: "bottom-left",
       })
     }
     setIsEventDialogOpen(false)
@@ -204,7 +201,6 @@ export function EventCalendar({
     if (deletedEvent) {
       toast(`Event "${deletedEvent.title}" deleted`, {
         description: format(new Date(deletedEvent.start), "MMM d, yyyy"),
-        position: "bottom-left",
       })
     }
   }
@@ -215,7 +211,6 @@ export function EventCalendar({
     // Show toast notification when an event is updated via drag and drop
     toast(`Event "${updatedEvent.title}" moved`, {
       description: format(new Date(updatedEvent.start), "MMM d, yyyy"),
-      position: "bottom-left",
     })
   }
 
@@ -313,9 +308,8 @@ export function EventCalendar({
             </h2>
           </div>
           <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="gap-1.5 max-[479px]:h-8">
+            <GlassDropdownMenu>
+              <GlassDropdownMenuTrigger aria-label="Calendar view">
                   <span>
                     <span className="min-[480px]:hidden" aria-hidden="true">
                       {view.charAt(0).toUpperCase()}
@@ -329,23 +323,22 @@ export function EventCalendar({
                     size={16}
                     aria-hidden="true"
                   />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-32">
-                <DropdownMenuItem onClick={() => setView("month")}>
-                  Month <DropdownMenuShortcut>M</DropdownMenuShortcut>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setView("week")}>
-                  Week <DropdownMenuShortcut>W</DropdownMenuShortcut>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setView("day")}>
-                  Day <DropdownMenuShortcut>D</DropdownMenuShortcut>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setView("agenda")}>
-                  Agenda <DropdownMenuShortcut>A</DropdownMenuShortcut>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </GlassDropdownMenuTrigger>
+              <GlassDropdownMenuContent align="end" className="min-w-40">
+                <GlassDropdownMenuItem onClick={() => setView("month")} className="justify-between gap-6">
+                  Month <kbd className="text-xs opacity-60">M</kbd>
+                </GlassDropdownMenuItem>
+                <GlassDropdownMenuItem onClick={() => setView("week")} className="justify-between gap-6">
+                  Week <kbd className="text-xs opacity-60">W</kbd>
+                </GlassDropdownMenuItem>
+                <GlassDropdownMenuItem onClick={() => setView("day")} className="justify-between gap-6">
+                  Day <kbd className="text-xs opacity-60">D</kbd>
+                </GlassDropdownMenuItem>
+                <GlassDropdownMenuItem onClick={() => setView("agenda")} className="justify-between gap-6">
+                  Agenda <kbd className="text-xs opacity-60">A</kbd>
+                </GlassDropdownMenuItem>
+              </GlassDropdownMenuContent>
+            </GlassDropdownMenu>
             <Button
               className="max-[479px]:aspect-square max-[479px]:p-0!"
               size="sm"

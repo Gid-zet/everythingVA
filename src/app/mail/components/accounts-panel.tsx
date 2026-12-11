@@ -3,7 +3,7 @@
 import React from "react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { AlertTriangle, CheckCircle2, Cloud, Loader2, LogOut, Mail, RefreshCw, Server } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { useLocalStorage } from "usehooks-ts";
 
 import { api } from "@/trpc/react";

@@ -1,11 +1,13 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Check, Copy, FileInput, Globe, Inbox, Landmark, Loader2, Plus, Table2, Trash2 } from "lucide-react";
 import { WebProspector } from "./web-prospector";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { Candidate, LeadForm, LeadsStore } from "./store";
+import { GlassCheckboxField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
@@ -165,8 +167,7 @@ export function FindLeadsDialog({ store, open, onClose, onForms, onProfile }: { 
               const on = picked.has(c.email);
               return (
                 <label key={c.email} className="flex cursor-pointer items-center gap-3 border-b px-3 py-2.5 last:border-b-0 hover:bg-muted/50">
-                  <input
-                    type="checkbox"
+                  <GlassCheckboxField
                     checked={on}
                     onChange={() => {
                       const s = new Set(picked);
@@ -264,19 +265,19 @@ export function ProfileDialog({ store, open, onClose }: { store: LeadsStore; ope
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={label}>
           Industries
-          <input value={form.industries} onChange={set("industries")} placeholder="Healthcare, Construction" className={field} />
+          <Input value={form.industries} onChange={set("industries")} placeholder="Healthcare, Construction" className={field} />
         </label>
         <label className={label}>
           Regions
-          <input value={form.regions} onChange={set("regions")} placeholder="US, Ghana" className={field} />
+          <Input value={form.regions} onChange={set("regions")} placeholder="US, Ghana" className={field} />
         </label>
         <label className={label}>
           Buyer roles
-          <input value={form.roles} onChange={set("roles")} placeholder="COO, Head of People" className={field} />
+          <Input value={form.roles} onChange={set("roles")} placeholder="COO, Head of People" className={field} />
         </label>
         <label className={label}>
           Never suggest these domains
-          <input value={form.excludedDomains} onChange={set("excludedDomains")} placeholder="partner.com, myaccountant.com" className={field} />
+          <Input value={form.excludedDomains} onChange={set("excludedDomains")} placeholder="partner.com, myaccountant.com" className={field} />
         </label>
       </div>
       <div className="flex justify-end">
@@ -323,7 +324,7 @@ export function FormsDialog({ store, open, onClose }: { store: LeadsStore; open:
         <div className="space-y-3">
           <label className="block space-y-1 text-[13px] font-medium">
             Title
-            <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} maxLength={120} className={field} />
+            <Input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} maxLength={120} className={field} />
           </label>
           <label className="block space-y-1 text-[13px] font-medium">
             Intro
@@ -331,7 +332,7 @@ export function FormsDialog({ store, open, onClose }: { store: LeadsStore; open:
           </label>
           <label className="block space-y-1 text-[13px] font-medium">
             Thank-you message
-            <input value={editing.thankYou} onChange={(e) => setEditing({ ...editing, thankYou: e.target.value })} maxLength={300} placeholder="We'll reply within one working day." className={field} />
+            <Input value={editing.thankYou} onChange={(e) => setEditing({ ...editing, thankYou: e.target.value })} maxLength={300} placeholder="We'll reply within one working day." className={field} />
           </label>
           <div className="flex flex-wrap gap-4 text-[13px]">
             {(
@@ -343,7 +344,7 @@ export function FormsDialog({ store, open, onClose }: { store: LeadsStore; open:
               ] as const
             ).map(([k, l]) => (
               <label key={k} className="flex items-center gap-2">
-                <input type="checkbox" checked={editing[k]} onChange={(e) => setEditing({ ...editing, [k]: e.target.checked })} className="size-4 accent-foreground" />
+                <GlassCheckboxField checked={editing[k]} onChange={(e) => setEditing({ ...editing, [k]: e.target.checked })} className="size-4 accent-foreground" />
                 {l}
               </label>
             ))}
@@ -427,11 +428,11 @@ export function AddLeadDialog({ store, open, onClose, onCreated }: { store: Lead
     <Shell open={open} onClose={onClose} title="Add a lead" desc="Someone you met, were referred to or want to win.">
       <form onSubmit={save} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <input value={f.name} onChange={set("name")} placeholder="Name" maxLength={160} className={field} autoFocus />
-          <input value={f.email} onChange={set("email")} placeholder="Email" type="email" maxLength={254} className={field} />
-          <input value={f.company} onChange={set("company")} placeholder="Company" maxLength={160} className={field} />
-          <input value={f.title} onChange={set("title")} placeholder="Job title" maxLength={160} className={field} />
-          <input value={f.phone} onChange={set("phone")} placeholder="Phone" maxLength={60} className={field} />
+          <Input value={f.name} onChange={set("name")} placeholder="Name" maxLength={160} className={field} autoFocus />
+          <Input value={f.email} onChange={set("email")} placeholder="Email" type="email" maxLength={254} className={field} />
+          <Input value={f.company} onChange={set("company")} placeholder="Company" maxLength={160} className={field} />
+          <Input value={f.title} onChange={set("title")} placeholder="Job title" maxLength={160} className={field} />
+          <Input value={f.phone} onChange={set("phone")} placeholder="Phone" maxLength={60} className={field} />
         </div>
         <textarea value={f.notes} onChange={set("notes")} rows={3} placeholder="Notes" maxLength={5000} className={field} />
         <div className="flex justify-end">

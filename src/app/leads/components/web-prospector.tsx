@@ -1,10 +1,12 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, ExternalLink, Globe, KeyRound, Loader2, MailCheck, Search, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LeadsStore, Prospect, WebCompany } from "./store";
+import { GlassCheckboxField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
@@ -175,7 +177,7 @@ export function WebProspector({ store, onNeedProfile }: { store: LeadsStore; onN
     <div className="space-y-3">
       <div className="space-y-2">
         <div className="flex gap-2">
-          <input value={brief} onChange={(e) => setBrief(e.target.value)} maxLength={500} placeholder="Optional focus, e.g. construction firms in Texas with 50–500 staff" className={field} onKeyDown={(e) => e.key === "Enter" && suggest()} />
+          <Input value={brief} onChange={(e) => setBrief(e.target.value)} maxLength={500} placeholder="Optional focus, e.g. construction firms in Texas with 50–500 staff" className={field} onKeyDown={(e) => e.key === "Enter" && suggest()} />
           <button disabled={suggesting || busy} onClick={suggest} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50">
             {suggesting ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4 text-violet-500" />} Suggest searches
           </button>
@@ -185,7 +187,7 @@ export function WebProspector({ store, onNeedProfile }: { store: LeadsStore; onN
             {queries.map((q, i) => (
               <div key={i} className="flex items-center gap-1.5">
                 <Search className="size-3.5 shrink-0 text-muted-foreground" />
-                <input value={q} onChange={(e) => setQueries((qs) => qs.map((x, j) => (j === i ? e.target.value : x)))} maxLength={200} className={cn(field, "py-1.5 text-[13px]")} />
+                <Input value={q} onChange={(e) => setQueries((qs) => qs.map((x, j) => (j === i ? e.target.value : x)))} maxLength={200} className={cn(field, "py-1.5 text-[13px]")} />
                 <button onClick={() => setQueries((qs) => qs.filter((_, j) => j !== i))} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted" aria-label="Remove search">
                   <X className="size-3.5" />
                 </button>
@@ -250,8 +252,7 @@ export function WebProspector({ store, onNeedProfile }: { store: LeadsStore; onN
                   const on = picked.has(key);
                   return (
                     <label key={key} className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-[12px] hover:bg-muted/60">
-                      <input
-                        type="checkbox"
+                      <GlassCheckboxField
                         checked={on}
                         onChange={() =>
                           setPicked((s) => {

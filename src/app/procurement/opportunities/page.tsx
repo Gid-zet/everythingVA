@@ -3,7 +3,7 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, Plus, RefreshCw, Search, Telescope } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, type RouterInputs } from "@/trpc/react";
@@ -20,6 +20,8 @@ import {
   inputClass,
   relativeDays,
 } from "../components/bits";
+import { GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 type Filters = RouterInputs["procurement"]["opportunities"];
 
@@ -116,10 +118,9 @@ function OpportunitiesInner() {
             setParam("q", search.trim(), "");
           }}
         >
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <input className={`${inputClass} pl-8`} placeholder="Search title, issuer or reference" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input start={<Search className="size-4" />} type="search" className={inputClass} placeholder="Search title, issuer or reference" value={search} onChange={(e) => setSearch(e.target.value)} />
         </form>
-        <select className={`${inputClass} w-auto`} value={filters.status} onChange={(e) => setParam("status", e.target.value, "active")} aria-label="Status">
+        <GlassSelectField className={`${inputClass} w-auto`} value={filters.status} onChange={(e) => setParam("status", e.target.value, "active")} aria-label="Status">
           <option value="active">Active pipeline</option>
           <option value="all">All statuses</option>
           {Object.entries(STATUS_LABELS).map(([k, v]) => (
@@ -127,8 +128,8 @@ function OpportunitiesInner() {
               {v}
             </option>
           ))}
-        </select>
-        <select className={`${inputClass} w-auto`} value={filters.eligibility} onChange={(e) => setParam("eligibility", e.target.value, "all")} aria-label="Eligibility">
+        </GlassSelectField>
+        <GlassSelectField className={`${inputClass} w-auto`} value={filters.eligibility} onChange={(e) => setParam("eligibility", e.target.value, "all")} aria-label="Eligibility">
           <option value="all">Any eligibility</option>
           <option value="eligible">Qualified or potentially qualified</option>
           <option value="unscored">Not assessed yet</option>
@@ -137,21 +138,21 @@ function OpportunitiesInner() {
               {v}
             </option>
           ))}
-        </select>
-        <select className={`${inputClass} w-auto`} value={filters.source} onChange={(e) => setParam("source", e.target.value, "all")} aria-label="Source">
+        </GlassSelectField>
+        <GlassSelectField className={`${inputClass} w-auto`} value={filters.source} onChange={(e) => setParam("source", e.target.value, "all")} aria-label="Source">
           <option value="all">All sources</option>
           {Object.entries(SOURCE_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
             </option>
           ))}
-        </select>
-        <select className={`${inputClass} w-auto`} value={filters.sort} onChange={(e) => setParam("sort", e.target.value, "relevance")} aria-label="Sort">
+        </GlassSelectField>
+        <GlassSelectField className={`${inputClass} w-auto`} value={filters.sort} onChange={(e) => setParam("sort", e.target.value, "relevance")} aria-label="Sort">
           <option value="relevance">Most relevant</option>
           <option value="fit">Best fit</option>
           <option value="deadline">Closing soonest</option>
           <option value="newest">Newest</option>
-        </select>
+        </GlassSelectField>
       </div>
 
       {isLoading ? (
@@ -235,21 +236,21 @@ function AddOpportunityDialog({ open, onOpenChange }: { open: boolean; onOpenCha
           }}
         >
           <Field label="Title">
-            <input required className={inputClass} value={form.title} onChange={set("title")} />
+            <Input required className={inputClass} value={form.title} onChange={set("title")} />
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Issuing organization">
-              <input className={inputClass} value={form.organization} onChange={set("organization")} />
+              <Input className={inputClass} value={form.organization} onChange={set("organization")} />
             </Field>
             <Field label="Reference number">
-              <input className={inputClass} value={form.referenceNumber} onChange={set("referenceNumber")} />
+              <Input className={inputClass} value={form.referenceNumber} onChange={set("referenceNumber")} />
             </Field>
           </div>
           <Field label="Link to the notice">
-            <input required type="url" className={inputClass} placeholder="https://" value={form.sourceUrl} onChange={set("sourceUrl")} />
+            <Input required type="url" className={inputClass} placeholder="https://" value={form.sourceUrl} onChange={set("sourceUrl")} />
           </Field>
           <Field label="Deadline">
-            <input type="datetime-local" className={inputClass} value={form.deadline} onChange={set("deadline")} />
+            <GlassDateField type="datetime-local" className={inputClass} value={form.deadline} onChange={set("deadline")} />
           </Field>
           <Field label="Description" hint="Paste the scope or summary; the qualification agent reads it.">
             <textarea rows={5} className={`${inputClass} h-auto py-2`} value={form.description} onChange={set("description")} />

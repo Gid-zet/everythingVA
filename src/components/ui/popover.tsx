@@ -1,33 +1,93 @@
 "use client"
 
 import * as React from "react"
-import * as PopoverPrimitive from "@radix-ui/react-popover"
+import { Popover as SdkPopover, PopoverContent as SdkContent, PopoverTrigger as SdkTrigger } from "@ui-sdk/react/popover"
 
+import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from "@/components/liquid-glass/glass-popup"
 import { cn } from "@/lib/utils"
 
-const Popover = PopoverPrimitive.Root
+/**
+ * The app's popover, drawn with the Liquid Glass popup: the screen's own trigger becomes the glass
+ * anchor and the content swells out of it as one body of glass (the kit's GlassPopup building
+ * block, as GlassSelect uses it). Screens keep the shadcn parts and props.
+ */
 
-const PopoverTrigger = PopoverPrimitive.Trigger
+const PopupContext = React.createContext<GlassPopup | null>(null)
 
-const PopoverAnchor = PopoverPrimitive.Anchor
+type PopoverProps = {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  modal?: boolean
+  children?: React.ReactNode
+}
 
-const PopoverContent = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
-  <PopoverPrimitive.Portal>
-    <PopoverPrimitive.Content
-      ref={ref}
+function Popover({ open, defaultOpen, onOpenChange, children }: PopoverProps) {
+  const popup = useGlassPopup()
+  return (
+    <SdkPopover open={open} defaultOpen={defaultOpen} onOpenChange={(next: boolean) => onOpenChange?.(next)}>
+      <PopupContext.Provider value={popup}>{children}</PopupContext.Provider>
+    </SdkPopover>
+  )
+}
+
+type TriggerProps = { asChild?: boolean; children?: React.ReactNode; className?: string; disabled?: boolean }
+
+function PopoverTrigger({ asChild, children, className, disabled }: TriggerProps) {
+  const popup = React.useContext(PopupContext)
+  const anchor = popup ? <GlassPopupAnchor popup={popup} /> : null
+  if (asChild && React.isValidElement(children)) {
+    const child = children as React.ReactElement<{ className?: string; children?: React.ReactNode }>
+    // The anchor's glass is drawn in its first child, which must sit in a positioned control.
+    const host = React.cloneElement(
+      child,
+      { "data-glass-host": "", className: cn("relative", child.props.className) } as Record<string, unknown>,
+      anchor,
+      child.props.children,
+    )
+    return <SdkTrigger render={host} disabled={disabled} />
+  }
+  return (
+    <SdkTrigger data-glass-host="" disabled={disabled} className={cn("relative", className)}>
+      {anchor}
+      {children}
+    </SdkTrigger>
+  )
+}
+
+type ContentProps = {
+  className?: string
+  children?: React.ReactNode
+  align?: "start" | "center" | "end"
+  side?: "top" | "bottom" | "left" | "right"
+  sideOffset?: number
+  style?: React.CSSProperties
+}
+
+function PopoverContent({ className, children, align = "center", side = "bottom", sideOffset = 8, style }: ContentProps) {
+  const popup = React.useContext(PopupContext)
+  return (
+    <SdkContent
+      data-glass-popup=""
+      data-glass-skip=""
       align={align}
+      side={side}
       sideOffset={sideOffset}
+      style={style}
       className={cn(
-        "z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-        className
+        "z-50 w-72 rounded-3xl p-4 text-popover-foreground outline-hidden data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900",
+        className,
       )}
-      {...props}
-    />
-  </PopoverPrimitive.Portal>
-))
-PopoverContent.displayName = PopoverPrimitive.Content.displayName
+    >
+      {popup && <GlassPopupSurface popup={popup} />}
+      <div data-glass-list="" className="relative">
+        {children}
+      </div>
+    </SdkContent>
+  )
+}
+
+/** Kept for screens that import it; the popup positions itself against its trigger. */
+const PopoverAnchor = ({ children }: { children?: React.ReactNode }) => <>{children}</>
 
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor }

@@ -13,7 +13,7 @@ import {
   Video,
   Archive,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { validateFile, formatFileSize } from "@/lib/file-utils";
 
 export interface EmailAttachment {

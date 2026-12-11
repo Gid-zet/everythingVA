@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Plus, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import { api } from "@/trpc/react";
 import { Button } from "@/components/ui/button";

@@ -15,7 +15,7 @@ import { Webhook } from "lucide-react"
 import React from 'react'
 import { useLocalStorage } from "usehooks-ts"
 import { Input } from "@/components/ui/input"
-import { toast } from "sonner"
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 const WebhookDebugger = () => {
     const { accountId } = useSingleAccount()

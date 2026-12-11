@@ -3,7 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Bot, CheckCircle2, Circle, ExternalLink, Loader2, Lock, Paperclip, Sparkles, Trash2, User, Cog } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { AddAsTaskButton, localDateTime } from "@/components/add-as-task";
 import { PageBanner, type BannerTone } from "@/components/page-banner";
@@ -24,6 +24,8 @@ import {
   money,
   relativeDays,
 } from "../../components/bits";
+import { GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 type StoredQualification = Qualification & { guardRailNotes?: string[] };
 
@@ -168,7 +170,7 @@ export default function OpportunityPage() {
           <Section title="Pipeline">
             <div className="space-y-3">
               <Field label="Status" hint={isAdmin ? undefined : "Approving, declining and submitting need an admin."}>
-                <select
+                <GlassSelectField
                   className={inputClass}
                   value={o.status}
                   disabled={!isEditor || update.isPending}
@@ -183,10 +185,10 @@ export default function OpportunityPage() {
                       </option>
                     );
                   })}
-                </select>
+                </GlassSelectField>
               </Field>
               <Field label="Owner">
-                <select
+                <GlassSelectField
                   className={inputClass}
                   value={o.ownerId ?? ""}
                   disabled={!isEditor}
@@ -198,10 +200,10 @@ export default function OpportunityPage() {
                       {[m.firstName, m.lastName].filter(Boolean).join(" ") || m.emailAddress}
                     </option>
                   ))}
-                </select>
+                </GlassSelectField>
               </Field>
               <Field label="Follow-up date">
-                <input
+                <GlassDateField
                   type="datetime-local"
                   className={inputClass}
                   disabled={!isEditor}
@@ -213,7 +215,7 @@ export default function OpportunityPage() {
                 />
               </Field>
               <Field label="Estimated value" hint={o.currency ? `In ${o.currency}` : undefined}>
-                <input
+                <Input
                   type="number"
                   min={0}
                   className={inputClass}
@@ -227,7 +229,7 @@ export default function OpportunityPage() {
               </Field>
               {(o.status === "submitted" || o.status === "under_evaluation" || o.status === "awarded" || o.submissionReference) && (
                 <Field label="Submission confirmation / reference" hint={o.submittedAt ? `Submitted ${formatDate(o.submittedAt, true)}` : undefined}>
-                  <input
+                  <Input
                     className={inputClass}
                     disabled={!isEditor}
                     defaultValue={o.submissionReference ?? ""}
@@ -391,9 +393,9 @@ function Tasks({
             if (title.trim()) add.mutate({ opportunityId, title, dueAt: due ? new Date(due) : null });
           }}
         >
-          <input className={inputClass} placeholder="Add a task, e.g. Request insurance certificate" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input className={inputClass} placeholder="Add a task, e.g. Request insurance certificate" value={title} onChange={(e) => setTitle(e.target.value)} />
           <div className="flex gap-2">
-            <input type="date" className={inputClass} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Due date" />
+            <GlassDateField type="date" className={inputClass} value={due} onChange={(e) => setDue(e.target.value)} aria-label="Due date" />
             <Button type="submit" size="sm" variant="outline" disabled={add.isPending || !title.trim()}>
               Add
             </Button>

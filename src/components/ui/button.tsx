@@ -2,9 +2,11 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 
+import { GlassButton, type GlassButtonSize } from "@/components/liquid-glass/glass-button"
 import { cn } from "@/lib/utils"
 import { Loader2 } from "lucide-react"
 
+/** The plain look, still used by `ghost` and `link` buttons and by `buttonVariants()` consumers. */
 const buttonVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
@@ -35,36 +37,77 @@ const buttonVariants = cva(
   }
 )
 
+/**
+ * Filled buttons are Liquid Glass: tinted glass that keeps each variant's own colour.
+ * `ghost` and `link` have no surface to turn into glass, so they stay plain.
+ */
+const glassColour = {
+  default: "bg-primary text-primary-foreground",
+  destructive: "bg-destructive text-destructive-foreground",
+  secondary: "bg-secondary text-secondary-foreground",
+  outline: "border border-border bg-background text-foreground",
+} as const
+
+const glassSize: Record<"default" | "sm" | "lg" | "icon", GlassButtonSize> = {
+  default: "md",
+  sm: "sm",
+  lg: "lg",
+  icon: "md",
+}
+
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
   VariantProps<typeof buttonVariants> {
   asChild?: boolean
   isLoading?: boolean
+  ref?: React.Ref<HTMLButtonElement>
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, isLoading = false, children, disabled, ...props }, ref) => {
+function Button({ className, variant, size, asChild = false, isLoading = false, children, disabled, type, ...props }: ButtonProps) {
+  const v = variant ?? "default"
+  const s = size ?? "default"
+
+  if (v === "ghost" || v === "link") {
     if (asChild) {
       // Slot needs exactly one child, so no spinner slot here.
       return (
-        <Slot className={cn(buttonVariants({ variant, size, className }))} ref={ref} {...props}>
+        <Slot className={cn(buttonVariants({ variant, size, className }))} {...props}>
           {children}
         </Slot>
       )
     }
     return (
-      <button
-        className={cn(buttonVariants({ variant, size, className }))}
-        ref={ref}
-        disabled={disabled || isLoading}
-        {...props}
-      >
+      <button type={type} className={cn(buttonVariants({ variant, size, className }))} disabled={disabled || isLoading} {...props}>
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
         {children}
       </button>
     )
   }
-)
-Button.displayName = "Button"
+
+  // An icon-only button is a circle of glass (the kit's `w-10 !px-0` at md).
+  const glassClass = cn(glassColour[v], s === "icon" && "w-10 px-0!", className)
+  if (asChild) {
+    return (
+      <GlassButton asChild material="tinted" size={glassSize[s]} className={glassClass} {...(props as object)}>
+        {children}
+      </GlassButton>
+    )
+  }
+  return (
+    <GlassButton
+      material="tinted"
+      size={glassSize[s]}
+      className={glassClass}
+      // A native <button> submits its form unless told otherwise; keep that.
+      type={type ?? "submit"}
+      disabled={disabled || isLoading}
+      icon={isLoading ? <Loader2 className="animate-spin" /> : undefined}
+      iconPosition="start"
+      {...(props as Omit<React.ComponentProps<typeof GlassButton>, "children">)}
+    >
+      {children}
+    </GlassButton>
+  )
+}
 
 export { Button, buttonVariants }

@@ -1,11 +1,13 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { ArrowRight, Copy, Download, FileText, Link2, Loader2, Plus, Printer, Sparkles, Trash2, Upload } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { markdownToHtml } from "@/lib/jobs/markdown";
 import { ESSAY_KINDS, LEVEL_OPTIONS, type ScholarshipsStore, type WriteInput } from "./store";
+import { GlassCheckboxField, GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
@@ -108,19 +110,19 @@ export function ProfileDialog({ store, open, onClose }: { store: ScholarshipsSto
       <div className="grid gap-3 sm:grid-cols-2">
         <label className={label}>
           Fields of study
-          <input value={f.fields} onChange={(e) => setF({ ...f, fields: e.target.value })} placeholder="Public Health, Computer Science" className={field} />
+          <Input value={f.fields} onChange={(e) => setF({ ...f, fields: e.target.value })} placeholder="Public Health, Computer Science" className={field} />
         </label>
         <label className={label}>
           Where you'd like to study
-          <input value={f.studyCountries} onChange={(e) => setF({ ...f, studyCountries: e.target.value })} placeholder="United Kingdom, Canada, Germany" className={field} />
+          <Input value={f.studyCountries} onChange={(e) => setF({ ...f, studyCountries: e.target.value })} placeholder="United Kingdom, Canada, Germany" className={field} />
         </label>
         <label className={label}>
           Nationality
-          <input value={f.nationality} onChange={(e) => setF({ ...f, nationality: e.target.value })} placeholder="Ghanaian" maxLength={80} className={field} />
+          <Input value={f.nationality} onChange={(e) => setF({ ...f, nationality: e.target.value })} placeholder="Ghanaian" maxLength={80} className={field} />
         </label>
         <label className={label}>
           Country you live in
-          <input value={f.residence} onChange={(e) => setF({ ...f, residence: e.target.value })} placeholder="Ghana" maxLength={80} className={field} />
+          <Input value={f.residence} onChange={(e) => setF({ ...f, residence: e.target.value })} placeholder="Ghana" maxLength={80} className={field} />
         </label>
       </div>
       <div className="space-y-1.5">
@@ -135,10 +137,10 @@ export function ProfileDialog({ store, open, onClose }: { store: ScholarshipsSto
       </div>
       <div className="flex flex-wrap gap-4 text-[13px]">
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={f.fullFundingOnly} onChange={(e) => setF({ ...f, fullFundingOnly: e.target.checked })} className="size-4 accent-foreground" /> Fully funded only
+          <GlassCheckboxField checked={f.fullFundingOnly} onChange={(e) => setF({ ...f, fullFundingOnly: e.target.checked })} className="size-4 accent-foreground" /> Fully funded only
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={f.discoverEnabled} onChange={(e) => setF({ ...f, discoverEnabled: e.target.checked })} className="size-4 accent-foreground" /> Search every day and notify me
+          <GlassCheckboxField checked={f.discoverEnabled} onChange={(e) => setF({ ...f, discoverEnabled: e.target.checked })} className="size-4 accent-foreground" /> Search every day and notify me
         </label>
       </div>
       <div className="flex justify-end">
@@ -184,8 +186,7 @@ export function AddDialog({ store, open, onClose, onCreated }: { store: Scholars
     <Shell open={open} onClose={onClose} title="Add a scholarship" desc="Paste a link and AI reads the deadline, eligibility and requirements from the page, or fill it in yourself.">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Link2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), fromLink())} placeholder="https://… the scholarship's own page" className={cn(field, "pl-9")} autoFocus />
+          <Input start={<Link2 className="size-4 opacity-60" />} value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), fromLink())} placeholder="https://… the scholarship's own page" className={cn(field, "pl-9")} autoFocus />
         </div>
         <button disabled={busy || !url.trim()} onClick={fromLink} className={ghost}>
           {busy ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />} Read page
@@ -193,11 +194,11 @@ export function AddDialog({ store, open, onClose, onCreated }: { store: Scholars
       </div>
       <form onSubmit={byHand} className="space-y-3 border-t pt-3">
         <p className="text-[12px] text-muted-foreground">Or add it by hand</p>
-        <input value={manual.title} onChange={(e) => setManual({ ...manual, title: e.target.value })} required maxLength={300} placeholder="Scholarship name" className={field} />
+        <Input value={manual.title} onChange={(e) => setManual({ ...manual, title: e.target.value })} required maxLength={300} placeholder="Scholarship name" className={field} />
         <div className="grid gap-3 sm:grid-cols-3">
-          <input value={manual.provider} onChange={(e) => setManual({ ...manual, provider: e.target.value })} maxLength={200} placeholder="Provider" className={field} />
-          <input value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value })} maxLength={300} placeholder="Amount" className={field} />
-          <input type="date" value={manual.deadline} onChange={(e) => setManual({ ...manual, deadline: e.target.value })} className={field} aria-label="Deadline" />
+          <Input value={manual.provider} onChange={(e) => setManual({ ...manual, provider: e.target.value })} maxLength={200} placeholder="Provider" className={field} />
+          <Input value={manual.amount} onChange={(e) => setManual({ ...manual, amount: e.target.value })} maxLength={300} placeholder="Amount" className={field} />
+          <GlassDateField type="date" value={manual.deadline} onChange={(e) => setManual({ ...manual, deadline: e.target.value })} className={field} aria-label="Deadline" />
         </div>
         <div className="flex justify-end">
           <button disabled={busy || !manual.title.trim()} className={primary}>
@@ -230,18 +231,18 @@ export function EssaysDialog({ store, open, onClose }: { store: ScholarshipsStor
       <Shell open={open && !openId} onClose={onClose} wide title="Essay library" desc="Write once, reuse everywhere: any essay here can be adapted for another scholarship from its page.">
         <div className="space-y-2 rounded-2xl bg-muted/40 p-3">
           <div className="flex gap-2">
-            <select value={kind} onChange={(e) => setKind(e.target.value as WriteInput["kind"])} className={cn(field, "text-[13px]")} aria-label="Essay type">
+            <GlassSelectField value={kind} onChange={(e) => setKind(e.target.value as WriteInput["kind"])} className={cn(field, "text-[13px]")} aria-label="Essay type">
               {ESSAY_KINDS.map((k) => (
                 <option key={k.id} value={k.id}>
                   {k.label}
                 </option>
               ))}
-            </select>
+            </GlassSelectField>
             <button disabled={busy || !hasBackground} onClick={write} className={cn(primary, "shrink-0")}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Write
             </button>
           </div>
-          <input value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} placeholder="Question or angle (optional)" className={cn(field, "text-[13px]")} />
+          <Input value={prompt} onChange={(e) => setPrompt(e.target.value)} maxLength={2000} placeholder="Question or angle (optional)" className={cn(field, "text-[13px]")} />
           {!hasBackground && <p className="text-[12px] text-muted-foreground">Add your background to your profile first.</p>}
         </div>
         {essays.length === 0 ? (

@@ -1,12 +1,14 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Ban, CalendarPlus, ExternalLink, Loader2, Mail, PenLine, Sparkles, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { SOURCES, STAGES, type DraftResult, type Lead, type LeadsStore } from "./store";
 import { Avatar, FitPill, ago } from "./leads-app";
+import { GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const addDaysLocal = (n: number) => {
   const d = new Date();
@@ -150,15 +152,15 @@ export function LeadSheet({
           ) : (
             <>
               {accounts.length > 1 && (
-                <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className={field} aria-label="Send from">
+                <GlassSelectField value={accountId} onChange={(e) => setAccountId(e.target.value)} className={field} aria-label="Send from">
                   {accounts.map((a) => (
                     <option key={a.id} value={a.id}>
                       From {a.emailAddress}
                     </option>
                   ))}
-                </select>
+                </GlassSelectField>
               )}
-              <input value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={800} placeholder="Optional angle, e.g. mention our payroll audit offer" className={field} />
+              <Input value={instructions} onChange={(e) => setInstructions(e.target.value)} maxLength={800} placeholder="Optional angle, e.g. mention our payroll audit offer" className={field} />
               <button disabled={drafting} onClick={writeDraft} className="flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-60">
                 {drafting ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Write a draft
               </button>
