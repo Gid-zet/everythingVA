@@ -57,9 +57,10 @@ export function AccountSwitcher({ isCollapsed }: AccountSwitcherProps) {
   return (
     <div className="flex w-full items-center gap-2">
       <GlassDropdownMenu>
+        {/* The kit wraps the content in a span: [&>span]:min-w-0 lets it shrink so the email truncates. */}
         <GlassDropdownMenuTrigger
           aria-label="Select account"
-          className={cn("h-9 min-w-0 justify-start gap-2 px-1.5 text-[13px]", isCollapsed ? "w-9 justify-center px-0" : "w-full flex-1")}
+          className={cn("h-9 min-w-0 justify-start gap-2 px-1.5 text-[13px] [&>span]:min-w-0", isCollapsed ? "w-9 justify-center px-0" : "w-full flex-1")}
         >
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-semibold uppercase text-brand-foreground">
             {accountId === ALL_ACCOUNTS ? <Inbox className="size-3.5" /> : (current?.emailAddress[0] ?? "?")}

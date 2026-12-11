@@ -21,6 +21,10 @@ import {
 export const SELECT_IN_FORM =
   "[&>button]:h-10! [&>button]:gap-2! [&>button]:whitespace-nowrap! [&>button]:pl-4! [&>button]:text-base!";
 
+/** A select the old code sized 32 px or less sat in a toolbar (the calendar's view picker): it stays that small. */
+const SELECT_COMPACT =
+  "[&>button]:h-8! [&>button]:gap-1.5! [&>button]:whitespace-nowrap! [&>button]:pr-2.5! [&>button]:pl-3! [&>button]:text-[13px]!";
+
 /** UI SDK's select has no "empty" option; the empty string travels under this value. */
 const EMPTY = "__empty__";
 
@@ -213,7 +217,7 @@ export function GlassSelectField({
         }
         disabled={disabled}
         name={name}
-        className={`${label ? "" : "gap-0!"} ${SELECT_IN_FORM} w-full!`}
+        className={`${label ? "" : "gap-0!"} ${/(^|\s)h-[5-8](\s|$)/.test(className ?? "") ? SELECT_COMPACT : SELECT_IN_FORM} w-full!`}
       />
     </div>
   );
