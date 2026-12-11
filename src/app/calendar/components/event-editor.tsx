@@ -480,8 +480,7 @@ export function EventEditorDialog({
 
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="relative">
-              <MapPin className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-              <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" className="pl-8" aria-label="Location" />
+              <Input start={<MapPin className="size-4" />} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" aria-label="Location" />
             </div>
             {!selectedCal?.local && (
               <label className="flex h-9 items-center gap-2 rounded-md border px-3 text-sm">

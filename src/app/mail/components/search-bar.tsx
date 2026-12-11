@@ -48,9 +48,26 @@ const SearchBar = () => {
   return (
     <div className="px-3 pb-1 pt-3">
       <motion.div className="relative" layoutId="search-bar">
-        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
           ref={ref}
+          start={<Search className="h-4 w-4" />}
+          end={
+            <span className="flex items-center gap-2">
+              {isFetching && <Loader2 className="h-4 w-4 animate-spin" />}
+              <button
+                type="button"
+                aria-label={searchValue ? "Clear search" : "Press / to search"}
+                className="rounded-sm hover:opacity-100"
+                onClick={() => {
+                  setSearchValue("");
+                  setIsSearching(false);
+                  ref.current?.blur();
+                }}
+              >
+                {searchValue ? <X className="size-4" /> : <kbd className="rounded border bg-background px-1.5 font-sans text-[10px]">/</kbd>}
+              </button>
+            </span>
+          }
           placeholder="Search · from: is:unread has:attachment"
           className="h-9 rounded-lg border-transparent bg-muted/60 pl-9 pr-16 text-[13px] shadow-none transition-colors placeholder:text-muted-foreground focus-visible:border-brand/40 focus-visible:bg-background focus-visible:ring-4 focus-visible:ring-brand/10 focus-visible:ring-offset-0"
           value={searchValue}
@@ -58,21 +75,6 @@ const SearchBar = () => {
           onFocus={() => setIsSearching(true)}
           onBlur={handleBlur}
         />
-        <div className="absolute right-2 top-2.5 flex items-center gap-2">
-          {isFetching && (
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-          )}
-          <button
-            className="rounded-sm text-muted-foreground hover:text-foreground"
-            onClick={() => {
-              setSearchValue("");
-              setIsSearching(false);
-              ref.current?.blur();
-            }}
-          >
-            {searchValue ? <X className="size-4" /> : <kbd className="rounded border bg-background px-1.5 font-sans text-[10px]">/</kbd>}
-          </button>
-        </div>
       </motion.div>
     </div>
   );

@@ -275,8 +275,9 @@ export default function CalendarPage() {
       </Button>
 
       <div className="relative">
-        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
         <Input
+          start={<Search className="size-4" />}
+          type="search"
           id="calendar-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
