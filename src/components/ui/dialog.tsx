@@ -68,10 +68,40 @@ const WIDTHS: [RegExp, string][] = [
   [/max-w-lg/, "w-[min(32rem,calc(100%-2rem))]!"],
 ]
 
+/**
+ * The kit's controls measure themselves with getBoundingClientRect when they mount, which inside a
+ * dialog is while the pane is still scaling in, so their glass comes out too small. Once the pane
+ * has settled, one resize event has them measure again.
+ */
+function RemeasureWhenSettled() {
+  const ref = React.useRef<HTMLSpanElement>(null)
+  React.useEffect(() => {
+    const pane = ref.current?.parentElement
+    if (!pane) return
+    let timer = 0
+    const settle = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 50)
+    }
+    const onEnd = (e: Event) => e.target === pane && settle()
+    pane.addEventListener("transitionend", onEnd)
+    pane.addEventListener("animationend", onEnd)
+    const fallback = window.setTimeout(settle, 700)
+    return () => {
+      pane.removeEventListener("transitionend", onEnd)
+      pane.removeEventListener("animationend", onEnd)
+      window.clearTimeout(timer)
+      window.clearTimeout(fallback)
+    }
+  }, [])
+  return <span ref={ref} hidden />
+}
+
 function DialogContent({ className, children, showClose = true }: { className?: string; children?: React.ReactNode; showClose?: boolean }) {
   const width = WIDTHS.find(([re]) => re.test(className ?? ""))?.[1] ?? ""
   return (
     <GlassDialogContent className={cn(width, className)}>
+      <RemeasureWhenSettled />
       {children}
       {showClose && (
         <SdkClose className="absolute right-5 top-5 rounded-full p-1 opacity-60 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[#3291FF]">

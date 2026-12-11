@@ -58,12 +58,15 @@ function Input({ className, type, value, defaultValue, start, end, ...props }: I
     <GlassInput
       type={type}
       size={compact ? "sm" : "md"}
+      // No intrinsic width: the field can shrink in a flex row as far as a native input can.
+      inputClassName="w-0"
       start={start}
       end={end}
       clearable={type === "search"}
       value={value === undefined ? undefined : String(value)}
       defaultValue={defaultValue === undefined ? undefined : String(defaultValue)}
-      className={/(^|\s|:)(w-|flex-1|grow)/.test(layout) ? layout : cn("w-full", layout)}
+      // Shrinks inside a flex row as a native input does (the kit's glass is shrink-0).
+      className={cn("min-w-0 shrink!", /(^|\s|:)(w-|flex-1|grow)/.test(layout) ? layout : cn("w-full", layout))}
       {...(props as Omit<React.ComponentProps<typeof GlassInput>, "value" | "defaultValue" | "className" | "size">)}
     />
   )

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { SELECT_IN_FORM } from "@/components/glass/fields"
 import { GlassSelect } from "@/components/liquid-glass/glass-select"
 
 /**
@@ -88,7 +89,7 @@ function Select({ value, defaultValue, onValueChange, disabled, name, children }
       placeholder={typeof placeholder === "string" ? placeholder : undefined}
       disabled={disabled}
       name={name}
-      className={`gap-0! ${widthOf(trigger?.className)}`}
+      className={`gap-0! ${SELECT_IN_FORM} ${widthOf(trigger?.className)}`}
     />
   )
 }

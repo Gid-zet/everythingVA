@@ -11,6 +11,9 @@ import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import { GlassDateReel } from "@/components/liquid-glass/glass-date-reel";
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverTrigger } from "@/components/liquid-glass/glass-popover";
 
+/** The kit's select trigger is 48 px with 15 px text; in forms it matches the 40 px glass inputs. */
+export const SELECT_IN_FORM = "[&>button]:h-10! [&>button]:pl-4! [&>button]:text-sm! [&>button]:font-normal!";
+
 /** UI SDK's select has no "empty" option; the empty string travels under this value. */
 const EMPTY = "__empty__";
 
@@ -87,7 +90,7 @@ export function GlassSelectField({ value, onChange, label, name, disabled, place
       placeholder={placeholder ?? (options.find((o) => o.value === EMPTY)?.label as string | undefined)}
       disabled={disabled}
       name={name}
-      className={`${label ? "" : "gap-0!"} ${widthOf(className)}`}
+      className={`${label ? "" : "gap-0!"} ${SELECT_IN_FORM} ${widthOf(className)}`}
     />
   );
 }
@@ -166,6 +169,17 @@ function formatValue(type: DateType, value: string) {
   return type === "datetime-local" && hm ? `${day}, ${time(hm)}` : day;
 }
 
+/** Where an empty field's reel starts: now (today, 09:00), kept within min and max. */
+function startFor(type: DateType, min?: string, max?: string) {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  let start = type === "time" ? "09:00" : type === "date" ? day : `${day}T09:00`;
+  if (min && start < min) start = min;
+  if (max && start > max) start = max;
+  return start;
+}
+
 /**
  * A drop-in for `<input type="date" | "time" | "datetime-local">`: a glass button showing the value
  * that unfolds into a Date Reel. Same `value` / `onChange(e)` strings as the native input.
@@ -186,13 +200,13 @@ export function GlassDateField({ type = "date", value, defaultValue, onChange, o
   const text = v ? formatValue(type, v) : (placeholder ?? (type === "time" ? "Set time" : "Set date"));
   return (
     <GlassPopover onOpenChange={(open: boolean) => { if (!open) onBlur?.(fakeEvent<HTMLInputElement>(latest.current, name) as unknown as React.FocusEvent<HTMLInputElement>); }}>
-      <GlassPopoverTrigger disabled={disabled} aria-label={aria["aria-label"]} className={`h-10 justify-start px-4 text-sm ${v ? "" : "opacity-70"} ${layoutOf(className)}`}>
+      <GlassPopoverTrigger disabled={disabled} aria-label={aria["aria-label"]} className={`h-10! min-w-0 shrink! justify-start px-4! text-sm! font-normal! ${v ? "" : "opacity-70"} ${layoutOf(className).replace(/(^|\s)w-full(?=\s|$)/, "$1w-full flex-1")}`}>
         {text}
       </GlassPopoverTrigger>
       <GlassPopoverContent className="w-fit min-w-52">
         <GlassDateReel
           mode={mode}
-          value={v || null}
+          value={v || startFor(type, min, max)}
           onValueChange={(next) => send(next as string | null)}
           min={min}
           max={max}
@@ -204,7 +218,10 @@ export function GlassDateField({ type = "date", value, defaultValue, onChange, o
           {!required && v ? (
             <GlassPopoverClose onClick={() => send(null)}>Clear</GlassPopoverClose>
           ) : null}
-          <GlassPopoverClose variant="solid">Done</GlassPopoverClose>
+          {/* An empty field shows where its reel starts; Done takes that as the choice. */}
+          <GlassPopoverClose variant="solid" onClick={() => (v ? undefined : send(startFor(type, min, max)))}>
+            Done
+          </GlassPopoverClose>
         </div>
       </GlassPopoverContent>
     </GlassPopover>
