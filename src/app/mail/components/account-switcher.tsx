@@ -5,7 +5,13 @@ import { AlertTriangle, Inbox, Plus } from "lucide-react";
 import { useLocalStorage } from "usehooks-ts";
 
 import { cn } from "@/lib/utils";
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  GlassDropdownMenu,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+  GlassDropdownMenuSeparator,
+  GlassDropdownMenuTrigger,
+} from "@/components/liquid-glass/glass-dropdown-menu";
 import { api } from "@/trpc/react";
 import { ALL_ACCOUNTS } from "../use-threads";
 
@@ -40,61 +46,49 @@ export function AccountSwitcher({ isCollapsed }: AccountSwitcherProps) {
   const label = accountId === ALL_ACCOUNTS ? "All inboxes" : current?.emailAddress ?? "Connect an account";
   const attention = accounts.filter((a) => a.status === "needs_reauth" || a.status === "error").length;
 
+  const pick = (v: string) => {
+    if (v === "__add") {
+      setTab("accounts");
+      return;
+    }
+    setAccountId(v);
+  };
+
   return (
     <div className="flex w-full items-center gap-2">
-      <Select
-        value={accountId || undefined}
-        onValueChange={(v) => {
-          if (v === "__add") {
-            setTab("accounts");
-            return;
-          }
-          setAccountId(v);
-        }}
-      >
-        <SelectTrigger
-          className={cn(
-            "flex h-9 w-full flex-1 items-center gap-2 border-transparent bg-transparent text-[13px] shadow-none hover:bg-foreground/4 [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:gap-2",
-            isCollapsed && "h-9 w-9 shrink-0 justify-center p-0 [&>svg]:hidden",
-          )}
+      <GlassDropdownMenu>
+        <GlassDropdownMenuTrigger
           aria-label="Select account"
+          className={cn("h-9 min-w-0 justify-start gap-2 px-1.5 text-[13px]", isCollapsed ? "w-9 justify-center px-0" : "w-full flex-1")}
         >
-          <SelectValue placeholder="Select an account">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-brand text-[11px] font-semibold uppercase text-brand-foreground">
-              {accountId === ALL_ACCOUNTS ? <Inbox className="size-3.5" /> : (current?.emailAddress[0] ?? "?")}
-            </span>
-            {!isCollapsed && <span className="truncate font-medium">{label}</span>}
-            {!isCollapsed && attention > 0 && <AlertTriangle className="size-3.5 shrink-0 text-amber-500" aria-label="An account needs attention" />}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-[11px] font-semibold uppercase text-brand-foreground">
+            {accountId === ALL_ACCOUNTS ? <Inbox className="size-3.5" /> : (current?.emailAddress[0] ?? "?")}
+          </span>
+          {!isCollapsed && <span className="truncate font-medium">{label}</span>}
+          {!isCollapsed && attention > 0 && <AlertTriangle className="size-3.5 shrink-0 text-amber-500" aria-label="An account needs attention" />}
+        </GlassDropdownMenuTrigger>
+        <GlassDropdownMenuContent align="start" className="min-w-64">
           {accounts.length > 1 && (
             <>
-              <SelectItem value={ALL_ACCOUNTS}>
-                <span className="flex items-center gap-2">
-                  <Inbox className="size-4" /> All inboxes
-                </span>
-              </SelectItem>
-              <SelectSeparator />
+              <GlassDropdownMenuItem onClick={() => pick(ALL_ACCOUNTS)} className="gap-2">
+                <Inbox className="size-4" /> All inboxes
+              </GlassDropdownMenuItem>
+              <GlassDropdownMenuSeparator />
             </>
           )}
           {accounts.map((a) => (
-            <SelectItem key={a.id} value={a.id}>
-              <span className="flex items-center gap-2">
-                {a.emailAddress}
-                <span className="text-[11px] text-muted-foreground">{a.providerLabel}</span>
-                {a.status === "needs_reauth" && <span className="text-[11px] text-amber-600">Reconnect</span>}
-              </span>
-            </SelectItem>
+            <GlassDropdownMenuItem key={a.id} onClick={() => pick(a.id)} className="gap-2">
+              <span className={cn("truncate", a.id === accountId && "font-semibold")}>{a.emailAddress}</span>
+              <span className="text-[11px] opacity-60">{a.providerLabel}</span>
+              {a.status === "needs_reauth" && <span className="text-[11px] text-amber-600">Reconnect</span>}
+            </GlassDropdownMenuItem>
           ))}
-          <SelectSeparator />
-          <SelectItem value="__add">
-            <span className="flex items-center gap-2">
-              <Plus className="size-4" /> Manage accounts
-            </span>
-          </SelectItem>
-        </SelectContent>
-      </Select>
+          <GlassDropdownMenuSeparator />
+          <GlassDropdownMenuItem onClick={() => pick("__add")} className="gap-2">
+            <Plus className="size-4" /> Manage accounts
+          </GlassDropdownMenuItem>
+        </GlassDropdownMenuContent>
+      </GlassDropdownMenu>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import React, { useMemo } from "react";
 import { useLocalStorage } from "usehooks-ts";
 import { useThread } from "../../use-thread";
 import { useAtom } from "jotai";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { getQueryKey } from "@trpc/react-query";
 import useRefetch from "@/hooks/use-refetch";
 import useThreads from "../../use-threads";
@@ -59,7 +59,6 @@ const useVim = () => {
         {
           id: "visual-mode-toast",
           duration: Infinity,
-          position: "bottom-center",
         },
       );
     } else {

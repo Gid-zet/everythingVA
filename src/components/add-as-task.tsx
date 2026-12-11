@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { CheckCircle2, ListPlus, ListTodo, Loader2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { api, type RouterInputs } from "@/trpc/react";
 
@@ -33,7 +33,7 @@ export function AddAsTaskButton({
       void utils.tasks.invalidate();
       onAdded?.();
       toast.success("Added to your tasks", {
-        action: { label: "Open", onClick: () => (window.location.href = `/tasks?view=all&task=${t.id}`) },
+        action: { label: "Open", onAction: () => (window.location.href = `/tasks?view=all&task=${t.id}`) },
       });
     },
     onError: (e) => toast.error(e.message),

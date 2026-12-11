@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Bookmark, CalendarClock, Columns3, ExternalLink, FileText, GraduationCap, ListTodo, Loader2, Mail, Plus, Radar, Search, Settings2, Sparkles, UserRound, X } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,8 @@ import { applyFilters, deadlineStatus, type Filters } from "@/lib/scholarships/c
 import { BOARD, CLOSED, LEVEL_OPTIONS, STAGES, stageInfo, type Item, type ScholarshipsStore, type Stage } from "./store";
 import { ScholarshipSheet } from "./scholarship-sheet";
 import { AddDialog, EssaysDialog, ProfileDialog } from "./dialogs";
+import { GlassCheckboxField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 type View = { kind: "discover" } | { kind: "pipeline" } | { kind: "stage"; stage: Stage } | { kind: "closing" } | { kind: "closed" };
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
@@ -183,35 +185,34 @@ export function ScholarshipsApp({ store }: { store: ScholarshipsStore }) {
 
               <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
                 <div className="relative min-w-[180px] flex-1">
-                  <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <input value={filters.q ?? ""} onChange={(e) => setF({ q: e.target.value })} placeholder="Search name, provider, field, country" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
+                  <Input start={<Search className="size-4 opacity-60" />} type="search" value={filters.q ?? ""} onChange={(e) => setF({ q: e.target.value })} placeholder="Search name, provider, field, country" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
                 </div>
-                <select value={filters.level ?? ""} onChange={(e) => setF({ level: e.target.value || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Level">
+                <GlassSelectField value={filters.level ?? ""} onChange={(e) => setF({ level: e.target.value || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Level">
                   <option value="">Any level</option>
                   {LEVEL_OPTIONS.map((l) => (
                     <option key={l} value={l}>
                       {l[0]!.toUpperCase() + l.slice(1)}
                     </option>
                   ))}
-                </select>
-                <select value={filters.funding ?? ""} onChange={(e) => setF({ funding: (e.target.value || "") as Filters["funding"] })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Funding">
+                </GlassSelectField>
+                <GlassSelectField value={filters.funding ?? ""} onChange={(e) => setF({ funding: (e.target.value || "") as Filters["funding"] })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Funding">
                   <option value="">Any funding</option>
                   <option value="Full">Fully funded</option>
                   <option value="Partial">Partial</option>
-                </select>
-                <input value={filters.country ?? ""} onChange={(e) => setF({ country: e.target.value || undefined })} placeholder="Host country" className="w-32 rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Host country" />
-                <select value={filters.closingWithin ?? ""} onChange={(e) => setF({ closingWithin: Number(e.target.value) || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Deadline">
+                </GlassSelectField>
+                <Input value={filters.country ?? ""} onChange={(e) => setF({ country: e.target.value || undefined })} placeholder="Host country" className="w-32 rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Host country" />
+                <GlassSelectField value={filters.closingWithin ?? ""} onChange={(e) => setF({ closingWithin: Number(e.target.value) || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Deadline">
                   <option value="">Any deadline</option>
                   <option value="30">Closes within 30 days</option>
                   <option value="90">Within 90 days</option>
-                </select>
-                <select value={filters.minMatch ?? 0} onChange={(e) => setF({ minMatch: Number(e.target.value) || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Match">
+                </GlassSelectField>
+                <GlassSelectField value={filters.minMatch ?? 0} onChange={(e) => setF({ minMatch: Number(e.target.value) || undefined })} className="rounded-xl bg-card px-2.5 py-2 text-[13px] ring-1 ring-border" aria-label="Match">
                   <option value={0}>Any match</option>
                   <option value={50}>50%+ match</option>
                   <option value={70}>70%+ match</option>
-                </select>
+                </GlassSelectField>
                 <label className="flex items-center gap-1.5 text-[12px]">
-                  <input type="checkbox" checked={!!filters.eligibleOnly} onChange={(e) => setF({ eligibleOnly: e.target.checked })} className="size-4 accent-foreground" /> Hide ineligible
+                  <GlassCheckboxField checked={!!filters.eligibleOnly} onChange={(e) => setF({ eligibleOnly: e.target.checked })} className="size-4 accent-foreground" /> Hide ineligible
                 </label>
               </div>
 

@@ -8,7 +8,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AccountSwitcher } from "@/app/mail/components/account-switcher";
 import { ThreadDisplay } from "./thread-display";
@@ -228,25 +229,20 @@ export function Mail({
                 <h1 className="text-[15px] font-semibold tracking-tight">
                   {tabTitle}
                 </h1>
-                <TabsList
-                  className={cn(
-                    "ml-auto h-8 rounded-lg p-0.5",
-                    !hasArchiveSplit && "hidden",
-                  )}
-                >
-                  <TabsTrigger
-                    value="inbox"
-                    className="h-7 rounded-md px-3 text-xs"
-                  >
-                    {tabTitle}
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="done"
-                    className="h-7 rounded-md px-3 text-xs"
-                  >
-                    Archived
-                  </TabsTrigger>
-                </TabsList>
+                {hasArchiveSplit && (
+                  <GlassTabs
+                    aria-label="Mailbox"
+                    size="sm"
+                    className="ml-auto"
+                    value={done ? "done" : "inbox"}
+                    onValueChange={(tab) => setDone(tab === "done")}
+                    highlightClassName="bg-card shadow-xs ring-1 ring-border dark:bg-neutral-700 dark:ring-white/10"
+                    options={[
+                      { value: "inbox", label: tabTitle },
+                      { value: "done", label: "Archived" },
+                    ]}
+                  />
+                )}
               </div>
               <SearchBar />
               <TabsContent value="inbox" className="m-0">

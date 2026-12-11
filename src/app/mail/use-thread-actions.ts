@@ -2,7 +2,7 @@ import { api, type RouterOutputs } from "@/trpc/react";
 import type { InfiniteData } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { format, isToday, isTomorrow } from "date-fns";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import useThreads, { ALL_ACCOUNTS } from "./use-threads";
 import { useThread } from "./use-thread";
 
@@ -150,7 +150,7 @@ export function useThreadActions() {
         toast.success(messages[kind](ids.length, until), {
           description:
             failed > 0 ? `${failed} message${failed === 1 ? "" : "s"} couldn't be updated in your mailbox.` : undefined,
-          action: undo ? { label: "Undo", onClick: () => void run(undo, ids, { silent: true }) } : undefined,
+          action: undo ? { label: "Undo", onAction: () => void run(undo, ids, { silent: true }) } : undefined,
         });
       }
     } catch (error) {

@@ -2,12 +2,14 @@
 import React from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Award, CalendarClock, Flame, Landmark, Loader2, Lock, Mail, Snowflake, Sparkles, Target, Trophy } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LEVELS } from "@/lib/tasks/gamification";
 import type { Productivity, TaskStore } from "./store";
 import { LevelBadge, Ring } from "./progress-card";
+import { GlassCheckboxField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -205,15 +207,15 @@ function Settings({ data, store }: { data: Productivity; store: TaskStore }) {
       <div className="mt-3 space-y-3 text-sm">
         <label className="flex items-center justify-between gap-3">
           <span>Points, levels and celebrations</span>
-          <input type="checkbox" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} className="size-4" />
+          <GlassCheckboxField checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} className="size-4" />
         </label>
         <label className="flex items-center justify-between gap-3">
           <span>Daily goal (tasks)</span>
-          <input type="number" min={1} max={100} className={field} value={s.dailyGoal} onChange={(e) => setS({ ...s, dailyGoal: Number(e.target.value) || 1 })} />
+          <Input type="number" min={1} max={100} className={field} value={s.dailyGoal} onChange={(e) => setS({ ...s, dailyGoal: Number(e.target.value) || 1 })} />
         </label>
         <label className="flex items-center justify-between gap-3">
           <span>Weekly goal (tasks)</span>
-          <input type="number" min={1} max={500} className={field} value={s.weeklyGoal} onChange={(e) => setS({ ...s, weeklyGoal: Number(e.target.value) || 1 })} />
+          <Input type="number" min={1} max={500} className={field} value={s.weeklyGoal} onChange={(e) => setS({ ...s, weeklyGoal: Number(e.target.value) || 1 })} />
         </label>
         <div>
           <p>Days off (don't break your streak)</p>
@@ -236,7 +238,7 @@ function Settings({ data, store }: { data: Productivity; store: TaskStore }) {
         </div>
         <label className="flex items-center justify-between gap-3">
           <span>Vacation mode (pause streaks)</span>
-          <input type="checkbox" checked={s.vacation} onChange={(e) => setS({ ...s, vacation: e.target.checked })} className="size-4" />
+          <GlassCheckboxField checked={s.vacation} onChange={(e) => setS({ ...s, vacation: e.target.checked })} className="size-4" />
         </label>
       </div>
       <Button

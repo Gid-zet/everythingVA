@@ -11,6 +11,7 @@ import { BOARD_STAGES, CLOSED_STAGES, STAGES, stageInfo, type Job, type JobsStor
 import { JobSheet } from "./job-sheet";
 import { AddJobDialog, CvDialog, InboxDialog } from "./dialogs";
 import { DiscoverView } from "./discover-view";
+import { Input } from "@/components/ui/input";
 
 type Filter = { kind: "all" } | { kind: "stage"; stage: Stage } | { kind: "followup" } | { kind: "closed" } | { kind: "discover" };
 
@@ -201,8 +202,7 @@ export function JobsApp({ store }: { store: JobsStore }) {
 
           <div className={cn("mb-4 flex flex-wrap items-center gap-2", filter.kind === "discover" && "hidden")}>
             <div className="relative min-w-[200px] flex-1">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search role, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
+              <Input start={<Search className="size-4 opacity-60" />} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search role, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
             </div>
             <Segmented
               value={view}

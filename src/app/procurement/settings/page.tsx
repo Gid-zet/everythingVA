@@ -1,10 +1,12 @@
 "use client";
 import React from "react";
 import { CheckCircle2, Loader2, RefreshCw, Settings2, Trash2, XCircle } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { api } from "@/trpc/react";
 import { Field, PageHeader, Section, formatDate, inputClass } from "../components/bits";
+import { GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 export default function SettingsPage() {
   const utils = api.useUtils();
@@ -175,14 +177,14 @@ function Team() {
           }}
         >
           <Field label="Add someone by email" hint="They need to have signed in to everythingVA once." className="flex-1">
-            <input type="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input type="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <Field label="Role" className="sm:w-36">
-            <select className={inputClass} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
+            <GlassSelectField className={inputClass} value={role} onChange={(e) => setRole(e.target.value as typeof role)}>
               <option value="admin">Admin</option>
               <option value="editor">Editor</option>
               <option value="viewer">Viewer</option>
-            </select>
+            </GlassSelectField>
           </Field>
           <Button type="submit" disabled={add.isPending}>
             Add

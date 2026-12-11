@@ -1,11 +1,12 @@
 "use client";
 import React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Bookmark, ChevronDown, ExternalLink, Loader2, Radar, Settings2, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Discovery, JobsStore } from "./store";
 import { CompanyMark, MatchRing, daysAgo } from "./jobs-app";
+import { GlassCheckboxField } from "@/components/glass/fields";
 
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 
@@ -75,11 +76,11 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
               <div className="mt-3 grid gap-3 border-t pt-3 sm:grid-cols-2">
                 <div className="space-y-2 text-[13px]">
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" className="size-4 accent-foreground" checked={!!profile?.discoverEnabled} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: e.target.checked, remoteOnly: !!profile?.remoteOnly })} />
+                    <GlassCheckboxField className="size-4 accent-foreground" checked={!!profile?.discoverEnabled} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: e.target.checked, remoteOnly: !!profile?.remoteOnly })} />
                     Search every day and notify me about strong matches
                   </label>
                   <label className="flex items-center gap-2">
-                    <input type="checkbox" className="size-4 accent-foreground" checked={!!profile?.remoteOnly} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: !!profile?.discoverEnabled, remoteOnly: e.target.checked })} />
+                    <GlassCheckboxField className="size-4 accent-foreground" checked={!!profile?.remoteOnly} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: !!profile?.discoverEnabled, remoteOnly: e.target.checked })} />
                     Remote jobs only
                   </label>
                   <button onClick={onEditCv} className="text-[12px] text-muted-foreground underline hover:text-foreground">

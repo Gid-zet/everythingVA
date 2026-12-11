@@ -1,12 +1,14 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { ArrowRight, Check, Link2, Loader2, Mail, MailSearch, Upload, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { stageInfo, type InboxScan, type JobsStore, type Stage, type Suggestion } from "./store";
 import { daysAgo } from "./jobs-app";
+import { GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 const field = "w-full rounded-xl bg-background px-3 py-2 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30";
 const primary = "inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50";
@@ -98,8 +100,7 @@ export function AddJobDialog({ store, open, onClose, onCreated }: { store: JobsS
     <Shell open={open} onClose={onClose} wide title="Add a job" desc="Paste a link to read the posting automatically, or fill it in yourself.">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Link2 className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input value={f.url} onChange={set("url")} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), fetchIt())} placeholder="https://boards.greenhouse.io/… or a careers page" className={cn(field, "pl-9")} autoFocus />
+          <Input start={<Link2 className="size-4 opacity-60" />} value={f.url} onChange={set("url")} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), fetchIt())} placeholder="https://boards.greenhouse.io/… or a careers page" className={cn(field, "pl-9")} autoFocus />
         </div>
         <button type="button" disabled={fetching || !f.url.trim()} onClick={fetchIt} className={ghost}>
           {fetching ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />} Read posting
@@ -108,19 +109,19 @@ export function AddJobDialog({ store, open, onClose, onCreated }: { store: JobsS
       {note && <p className="rounded-xl bg-amber-50 px-3 py-2 text-[12px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">{note}</p>}
       <form onSubmit={save} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
-          <input value={f.title} onChange={set("title")} required maxLength={200} placeholder="Job title" className={field} />
-          <input value={f.company} onChange={set("company")} required maxLength={160} placeholder="Company" className={field} />
-          <input value={f.location} onChange={set("location")} maxLength={200} placeholder="Location" className={field} />
-          <select value={f.workMode} onChange={set("workMode")} className={field} aria-label="Work mode">
+          <Input value={f.title} onChange={set("title")} required maxLength={200} placeholder="Job title" className={field} />
+          <Input value={f.company} onChange={set("company")} required maxLength={160} placeholder="Company" className={field} />
+          <Input value={f.location} onChange={set("location")} maxLength={200} placeholder="Location" className={field} />
+          <GlassSelectField value={f.workMode} onChange={set("workMode")} className={field} aria-label="Work mode">
             <option value="">Work mode</option>
             <option>Remote</option>
             <option>Hybrid</option>
             <option>On-site</option>
-          </select>
-          <input value={f.salary} onChange={set("salary")} maxLength={120} placeholder="Salary (optional)" className={field} />
+          </GlassSelectField>
+          <Input value={f.salary} onChange={set("salary")} maxLength={120} placeholder="Salary (optional)" className={field} />
           <label className="flex items-center gap-2 text-[12px] text-muted-foreground">
             Closes
-            <input type="date" value={f.deadline} onChange={set("deadline")} className={field} />
+            <GlassDateField type="date" value={f.deadline} onChange={set("deadline")} className={field} />
           </label>
         </div>
         <textarea value={f.description} onChange={set("description")} rows={7} maxLength={30_000} placeholder="Job description (needed for match scores and tailoring)" className={cn(field, "text-[13px]")} />
@@ -210,9 +211,9 @@ export function CvDialog({ store, open, onClose }: { store: JobsStore; open: boo
       </div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={12} maxLength={60_000} placeholder="Or paste your CV here" className={cn(field, "font-mono text-[12px] leading-relaxed")} />
       <div className="grid gap-3 sm:grid-cols-3">
-        <input value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={200} placeholder="Headline, e.g. HR Business Partner" className={field} />
-        <input value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="Target roles, e.g. HR Business Partner (used by Discover)" className={field} />
-        <input value={locations} onChange={(e) => setLocations(e.target.value)} placeholder="Locations, e.g. Austin TX, Remote" className={field} />
+        <Input value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={200} placeholder="Headline, e.g. HR Business Partner" className={field} />
+        <Input value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="Target roles, e.g. HR Business Partner (used by Discover)" className={field} />
+        <Input value={locations} onChange={(e) => setLocations(e.target.value)} placeholder="Locations, e.g. Austin TX, Remote" className={field} />
       </div>
       <div className="flex items-center justify-between">
         <span className="text-[11px] text-muted-foreground">{words < 40 ? "Add at least a few paragraphs for useful results." : "Stored in your account only."}</span>

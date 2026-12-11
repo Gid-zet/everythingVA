@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { ListTodo, Repeat } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { api } from "@/trpc/react";
 import { cn } from "@/lib/utils";
 import { emitReward } from "@/components/task-rewards";

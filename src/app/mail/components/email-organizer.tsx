@@ -22,7 +22,7 @@ import {
   Undo2,
   Wand2,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { useSetAtom } from "jotai";
 
 import { api, type RouterOutputs } from "@/trpc/react";

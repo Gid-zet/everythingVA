@@ -1,11 +1,13 @@
 "use client";
 import React from "react";
 import { Building2, Loader2, Pencil, Plus, ShieldCheck, Trash2, Wand2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, type RouterOutputs } from "@/trpc/react";
 import { ChipsInput, EmptyState, Field, PageHeader, Section, VerificationBadge, formatDate, inputClass } from "../components/bits";
+import { GlassDateField, GlassSelectField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 type Profile = NonNullable<RouterOutputs["procurement"]["profile"]>;
 type Credential = RouterOutputs["procurement"]["credentials"][number];
@@ -111,10 +113,10 @@ export default function ProfilePage() {
           <Section title="Business">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Legal name">
-                <input required className={inputClass} value={form.legalName} onChange={(e) => set("legalName")(e.target.value)} />
+                <Input required className={inputClass} value={form.legalName} onChange={(e) => set("legalName")(e.target.value)} />
               </Field>
               <Field label="Website">
-                <input className={inputClass} value={form.website} onChange={(e) => set("website")(e.target.value)} placeholder="https://" />
+                <Input className={inputClass} value={form.website} onChange={(e) => set("website")(e.target.value)} placeholder="https://" />
               </Field>
               <Field label="Summary" className="sm:col-span-2" hint="One paragraph, as you'd describe the company to a buyer.">
                 <textarea rows={3} className={`${inputClass} h-auto py-2`} value={form.summary} onChange={(e) => set("summary")(e.target.value)} />
@@ -123,7 +125,7 @@ export default function ProfilePage() {
                 <ChipsInput value={form.businessTypes} onChange={set("businessTypes")} placeholder="e.g. Woman-owned small business" disabled={!isAdmin} />
               </Field>
               <Field label="Years in business">
-                <input type="number" min={0} className={inputClass} value={form.yearsInBusiness} onChange={(e) => set("yearsInBusiness")(e.target.value)} />
+                <Input type="number" min={0} className={inputClass} value={form.yearsInBusiness} onChange={(e) => set("yearsInBusiness")(e.target.value)} />
               </Field>
               <Field label="Countries you can work in" hint="ISO codes, e.g. US, CA">
                 <ChipsInput value={form.countries} onChange={set("countries")} placeholder="US, CA" disabled={!isAdmin} />
@@ -303,39 +305,39 @@ function CredentialDialog({ credential, onClose }: { credential: Credential | nu
         >
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Name" className="sm:col-span-2">
-              <input required className={inputClass} value={f.name} onChange={set("name")} placeholder="WBENC Women's Business Enterprise" />
+              <Input required className={inputClass} value={f.name} onChange={set("name")} placeholder="WBENC Women's Business Enterprise" />
             </Field>
             <Field label="Type">
-              <select className={inputClass} value={f.kind} onChange={set("kind")}>
+              <GlassSelectField className={inputClass} value={f.kind} onChange={set("kind")}>
                 <option value="certification">Certification</option>
                 <option value="registration">Registration</option>
                 <option value="insurance">Insurance</option>
                 <option value="contract_vehicle">Contract vehicle</option>
                 <option value="license">License</option>
                 <option value="other">Other</option>
-              </select>
+              </GlassSelectField>
             </Field>
             <Field label="Issuer">
-              <input className={inputClass} value={f.issuer} onChange={set("issuer")} />
+              <Input className={inputClass} value={f.issuer} onChange={set("issuer")} />
             </Field>
             <Field label="Certificate / registration number" className="sm:col-span-2">
-              <input className={inputClass} value={f.identifier} onChange={set("identifier")} />
+              <Input className={inputClass} value={f.identifier} onChange={set("identifier")} />
             </Field>
             <Field label="Issued">
-              <input type="date" className={inputClass} value={f.issuedAt} onChange={set("issuedAt")} />
+              <GlassDateField type="date" className={inputClass} value={f.issuedAt} onChange={set("issuedAt")} />
             </Field>
             <Field label="Expires">
-              <input type="date" className={inputClass} value={f.expiresAt} onChange={set("expiresAt")} />
+              <GlassDateField type="date" className={inputClass} value={f.expiresAt} onChange={set("expiresAt")} />
             </Field>
             <Field label="Evidence document" className="sm:col-span-2" hint="Upload it in the knowledge base first.">
-              <select className={inputClass} value={f.documentId} onChange={set("documentId")}>
+              <GlassSelectField className={inputClass} value={f.documentId} onChange={set("documentId")}>
                 <option value="">None</option>
                 {docs?.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.name}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </Field>
             <Field label="Notes" className="sm:col-span-2">
               <textarea rows={2} className={`${inputClass} h-auto py-2`} value={f.notes} onChange={set("notes")} />

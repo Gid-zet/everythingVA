@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { GlassDateField } from "@/components/glass/fields";
 
 const at = (d: Date, hours: number) =>
   set(d, { hours, minutes: 0, seconds: 0, milliseconds: 0 });
@@ -79,7 +80,7 @@ export function SnoozeMenu({
             Pick date & time
           </label>
           <div className="mt-1.5 flex gap-1.5">
-            <input
+            <GlassDateField
               type="datetime-local"
               value={custom}
               min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}

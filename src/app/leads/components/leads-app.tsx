@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import {
   ArrowRight,
   Columns3,
@@ -28,6 +28,8 @@ import { TasksHeader, Segmented } from "@/app/tasks/components/tasks-header";
 import { OPEN_STAGES, SOURCES, STAGES, stageInfo, type Lead, type LeadsStore, type Stage } from "./store";
 import { LeadSheet } from "./lead-sheet";
 import { FindLeadsDialog, FormsDialog, ProfileDialog, AddLeadDialog } from "./dialogs";
+import { GlassCheckboxField } from "@/components/glass/fields";
+import { Input } from "@/components/ui/input";
 
 type Filter = { kind: "all" } | { kind: "stage"; stage: Stage } | { kind: "fit"; fit: "strong" } | { kind: "source"; source: Lead["source"] };
 
@@ -194,8 +196,7 @@ export function LeadsApp({ store }: { store: LeadsStore }) {
 
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <div className="relative min-w-[200px] flex-1">
-              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
+              <Input start={<Search className="size-4 opacity-60" />} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, company, notes" className="w-full rounded-xl bg-card py-2 pl-9 pr-3 text-sm outline-hidden ring-1 ring-border focus:ring-foreground/30" />
             </div>
             {selected.size > 0 ? (
               <>
@@ -247,8 +248,7 @@ export function LeadsApp({ store }: { store: LeadsStore }) {
                     exit={{ opacity: 0, height: 0 }}
                     className="group flex items-center gap-3 border-b px-3 py-2.5 last:border-b-0 hover:bg-muted/50"
                   >
-                    <input
-                      type="checkbox"
+                    <GlassCheckboxField
                       aria-label={`Select ${l.name ?? l.email}`}
                       checked={selected.has(l.id)}
                       onChange={(e) => {

@@ -13,7 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useLocalStorage } from "usehooks-ts";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import { api, type RouterOutputs } from "@/trpc/react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { SenderAvatar } from "./sender-avatar";
+import { Input } from "@/components/ui/input";
 
 type Sender = RouterOutputs["mail"]["getSenders"]["senders"][number];
 type Filter = "all" | "subscribed" | "unsubscribed";
@@ -105,7 +106,7 @@ export function BulkUnsubscribe() {
           duration: 15_000,
           action: {
             label: "Open page",
-            onClick: () => {
+            onAction: () => {
               window.open(res.url, "_blank", "noopener,noreferrer");
               patch(s.fromId, (x) => ({ ...x, unsubscribedAt: new Date() }));
               void markUnsubscribed
@@ -122,7 +123,7 @@ export function BulkUnsubscribe() {
               : "Sent an unsubscribe email from your mailbox.",
           action:
             s.inboxCount > 0
-              ? { label: `Archive ${s.inboxCount}`, onClick: () => void onArchiveAll(s) }
+              ? { label: `Archive ${s.inboxCount}`, onAction: () => void onArchiveAll(s) }
               : undefined,
         });
       }
@@ -147,7 +148,7 @@ export function BulkUnsubscribe() {
           action: n
             ? {
                 label: "Undo",
-                onClick: () => {
+                onAction: () => {
                   patch(s.fromId, (x) => ({ ...x, inboxCount: s.inboxCount }));
                   void unarchive
                     .mutateAsync({ accountId, threadIds: res.threadIds })
@@ -178,8 +179,7 @@ export function BulkUnsubscribe() {
 
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 py-2.5">
         <div className="relative min-w-[160px] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <input
+          <Input start={<Search className="size-4 opacity-60" />} type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter senders"

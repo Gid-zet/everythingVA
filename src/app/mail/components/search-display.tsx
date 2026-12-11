@@ -8,7 +8,7 @@ import { api } from "@/trpc/react";
 import { useDebounceValue, useLocalStorage } from "usehooks-ts";
 import useThreads from "../use-threads";
 import { useThread } from "../use-thread";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Loader2, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

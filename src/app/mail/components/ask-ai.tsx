@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 import { SparklesIcon } from '@heroicons/react/24/solid';
 import StripeButton from './stripe-button';
 import PremiumBanner from './premium-banner';
-import { toast } from 'sonner';
+import { toast } from "@/components/liquid-glass/glass-toast";
+import { Input } from "@/components/ui/input";
 
 
 const transitionDebug = {
@@ -137,7 +138,7 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                     )}
                     <SingleAccountPicker label="Asking" className="mb-2" />
                     <form onSubmit={handleFormSubmit} className="relative flex w-full">
-                        <input
+                        <Input
                             type="text"
                             onChange={handleInputChange}
                             value={input}

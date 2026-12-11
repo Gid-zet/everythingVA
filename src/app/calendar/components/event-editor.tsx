@@ -3,7 +3,7 @@
 import React from "react";
 import { addDays, addHours, addMinutes, differenceInMinutes, format, setHours, setMinutes, startOfDay } from "date-fns";
 import { Loader2, MapPin, Repeat, Users, Video, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import { api, type RouterOutputs } from "@/trpc/react";
 import { Button } from "@/components/ui/button";

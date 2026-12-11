@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { getAurinkoAuthorizationUrl } from "@/lib/connect-url";
 import { api } from "@/trpc/react";
 import { useLocalStorage } from "usehooks-ts";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { RefreshCw, AlertCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
 
@@ -60,7 +60,7 @@ export default function AuthoriseButton() {
         {
           action: {
             label: "Authorize",
-            onClick: () => {
+            onAction: () => {
               getAurinkoAuthorizationUrl("Google").then((url) => {
                 window.location.href = url;
               });
@@ -85,7 +85,7 @@ export default function AuthoriseButton() {
               {
                 action: {
                   label: "Re-authorize",
-                  onClick: () => {
+                  onAction: () => {
                     getAurinkoAuthorizationUrl("Google").then((url) => {
                       window.location.href = url;
                     });

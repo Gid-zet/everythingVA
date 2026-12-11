@@ -3,7 +3,7 @@ import { useSingleAccount } from "@/app/mail/use-single-account";
 import { Button } from "@/components/ui/button";
 import { api } from "@/trpc/react";
 import { useLocalStorage } from "usehooks-ts";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { RefreshCw, Upload } from "lucide-react";
 
 export default function PushCategoriesButton() {

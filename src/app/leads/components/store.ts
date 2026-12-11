@@ -1,5 +1,5 @@
 "use client";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { api, type RouterInputs, type RouterOutputs } from "@/trpc/react";
 
 export type Overview = RouterOutputs["leads"]["overview"];

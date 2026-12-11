@@ -1,0 +1,212 @@
+"use client";
+/**
+ * Native-shaped wrappers around the Liquid Glass kit (src/components/liquid-glass, kept verbatim).
+ * They take the same props as the plain <select>, checkbox and date <input> they replace
+ * (`value`, `onChange(e)`, `<option>` children…), so a screen swaps its control without
+ * rewriting its state handling.
+ */
+import React from "react";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
+import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
+import { GlassDateReel } from "@/components/liquid-glass/glass-date-reel";
+import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverTrigger } from "@/components/liquid-glass/glass-popover";
+
+/** UI SDK's select has no "empty" option; the empty string travels under this value. */
+const EMPTY = "__empty__";
+
+type Option = { value: string; label: React.ReactNode; disabled?: boolean };
+
+/** Reads `<option>` elements (also inside fragments, arrays and `<optgroup>`) into options. */
+function readOptions(children: React.ReactNode, out: Option[] = []): Option[] {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return;
+    const props = child.props as { value?: unknown; children?: React.ReactNode; disabled?: boolean; label?: string };
+    if (child.type === "option") {
+      const value = props.value === undefined ? String(React.Children.toArray(props.children).join("")) : String(props.value);
+      out.push({ value: value === "" ? EMPTY : value, label: props.children, disabled: props.disabled });
+    } else {
+      readOptions(props.children, out);
+    }
+  });
+  return out;
+}
+
+/** A stand-in for the change event a native control would have sent. */
+function fakeEvent<T extends Element>(value: string, name?: string, checked?: boolean) {
+  const target = { value, name: name ?? "", checked: !!checked, type: checked === undefined ? "text" : "checkbox" };
+  return { target, currentTarget: target, preventDefault() {}, stopPropagation() {} } as unknown as React.ChangeEvent<T>;
+}
+
+/** Width classes the old control carried, kept for the glass one (the kit's select is 256px wide by default). */
+function widthOf(className = "") {
+  if (/(^|\s)(w-full|flex-1|grow)(\s|$)/.test(className)) return "w-full!";
+  const w = /(?:^|\s)((?:min-)?w-\S+)/.exec(className)?.[1];
+  return w ? `${w}!` : "w-full!";
+}
+
+/** Native attributes the old control carried; the ones glass has no use for are ignored. */
+type NativeRest<T> = Omit<React.HTMLAttributes<T>, "onChange" | "children" | "defaultValue" | "placeholder"> & { required?: boolean; autoFocus?: boolean; form?: string };
+
+/**
+ * Of the old control's classes, the ones that place it in its layout (width, flex, margins,
+ * responsive display). Its own look (padding, border, background, text size) gives way to the glass.
+ */
+export function layoutOf(className = "") {
+  return className
+    .split(/\s+/)
+    .filter((c) => /^(?:[a-z0-9-]+:)*-?(w-|min-w-|max-w-|flex-1|flex-none|grow|shrink|basis-|col-span|row-span|m[trblxy]?-|self-|justify-self-|hidden$|block$|inline-flex$|order-)/.test(c))
+    .join(" ");
+}
+
+export type GlassSelectFieldProps = NativeRest<HTMLSelectElement> & {
+  value?: string | number | null;
+  onChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  /** Visible label above the field; left out, it is read by screen readers only. */
+  label?: React.ReactNode;
+  "aria-label"?: string;
+  name?: string;
+  disabled?: boolean;
+  placeholder?: string;
+  className?: string;
+  children?: React.ReactNode;
+  id?: string;
+};
+
+/** A drop-in for `<select>`: same `value` / `onChange` / `<option>` children, drawn as GlassSelect. */
+export function GlassSelectField({ value, onChange, label, name, disabled, placeholder, className, children, ...rest }: GlassSelectFieldProps) {
+  const aria = rest as { "aria-label"?: string };
+  const options = readOptions(children);
+  const current = value === undefined || value === null ? null : String(value) === "" ? EMPTY : String(value);
+  const text = label ?? aria["aria-label"] ?? name ?? "Choose";
+  return (
+    <GlassSelect
+      label={label ? text : <span className="sr-only">{text}</span>}
+      options={options}
+      value={options.some((o) => o.value === current) ? current : null}
+      onValueChange={(next) => onChange?.(fakeEvent<HTMLSelectElement>(next === null || next === EMPTY ? "" : next, name))}
+      placeholder={placeholder ?? (options.find((o) => o.value === EMPTY)?.label as string | undefined)}
+      disabled={disabled}
+      name={name}
+      className={`${label ? "" : "gap-0!"} ${widthOf(className)}`}
+    />
+  );
+}
+
+export type GlassCheckboxFieldProps = Omit<NativeRest<HTMLInputElement>, "onChange"> & {
+  checked?: boolean;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** Called with the new state; for callers that don't want an event. */
+  onCheckedChange?: (checked: boolean) => void;
+  label?: string;
+  disabled?: boolean;
+  name?: string;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+};
+
+/** The kit's controls take no aria-label; give it to the control inside `root` when there is no visible label. */
+export function useInnerAriaLabel(label: string | undefined) {
+  const ref = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>("button, [role=checkbox], [role=switch], input:not([type=hidden])");
+    if (el && label) el.setAttribute("aria-label", label);
+  });
+  return ref;
+}
+
+/** A drop-in for `<input type="checkbox">`: same `checked` / `onChange`, drawn as the glass Checkbox. */
+export function GlassCheckboxField({ checked, onChange, onCheckedChange, label = "", disabled, name, size = "sm", className, ...rest }: GlassCheckboxFieldProps) {
+  const ref = useInnerAriaLabel(label ? undefined : (rest as { "aria-label"?: string })["aria-label"]);
+  return (
+    <span ref={ref} className={`inline-flex shrink-0 ${layoutOf(className)}`}>
+      <Checkbox
+        checked={!!checked}
+        onChange={(next) => {
+          onCheckedChange?.(next);
+          onChange?.(fakeEvent<HTMLInputElement>(next ? "on" : "", name, next));
+        }}
+        label={label}
+        disabled={disabled}
+        name={name}
+        size={size}
+      />
+    </span>
+  );
+}
+
+type DateType = "date" | "time" | "datetime-local";
+
+export type GlassDateFieldProps = Omit<NativeRest<HTMLInputElement>, "onChange"> & {
+  type?: DateType;
+  value?: string | number | readonly string[] | null;
+  defaultValue?: string | number | readonly string[] | null;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  /** Fires when the reel is put away, as a native input's blur does after editing. */
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  min?: string;
+  max?: string;
+  disabled?: boolean;
+  name?: string;
+  placeholder?: string;
+  className?: string;
+  "aria-label"?: string;
+  required?: boolean;
+};
+
+/** How the field reads while closed: the value in the viewer's locale, or the placeholder. */
+function formatValue(type: DateType, value: string) {
+  const time = (hm: string) => {
+    const [h = 0, m = 0] = hm.split(":").map(Number);
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  };
+  if (type === "time") return time(value);
+  const [date = "", hm] = value.split("T");
+  const [y = 2000, mo = 1, d = 1] = date.split("-").map(Number);
+  const day = new Date(y, mo - 1, d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  return type === "datetime-local" && hm ? `${day}, ${time(hm)}` : day;
+}
+
+/**
+ * A drop-in for `<input type="date" | "time" | "datetime-local">`: a glass button showing the value
+ * that unfolds into a Date Reel. Same `value` / `onChange(e)` strings as the native input.
+ */
+export function GlassDateField({ type = "date", value, defaultValue, onChange, onBlur, min, max, disabled, name, placeholder, className, required, ...rest }: GlassDateFieldProps) {
+  const aria = rest as { "aria-label"?: string };
+  const mode = type === "datetime-local" ? "datetime" : type;
+  const str = (x: unknown) => (x === null || x === undefined ? "" : String(x));
+  const [own, setOwn] = React.useState(str(defaultValue));
+  const v = value === undefined ? own : str(value);
+  const latest = React.useRef(v);
+  latest.current = v;
+  const send = (next: string | null) => {
+    setOwn(next ?? "");
+    latest.current = next ?? "";
+    onChange?.(fakeEvent<HTMLInputElement>(next ?? "", name));
+  };
+  const text = v ? formatValue(type, v) : (placeholder ?? (type === "time" ? "Set time" : "Set date"));
+  return (
+    <GlassPopover onOpenChange={(open: boolean) => { if (!open) onBlur?.(fakeEvent<HTMLInputElement>(latest.current, name) as unknown as React.FocusEvent<HTMLInputElement>); }}>
+      <GlassPopoverTrigger disabled={disabled} aria-label={aria["aria-label"]} className={`h-10 justify-start px-4 text-sm ${v ? "" : "opacity-70"} ${layoutOf(className)}`}>
+        {text}
+      </GlassPopoverTrigger>
+      <GlassPopoverContent className="w-fit min-w-52">
+        <GlassDateReel
+          mode={mode}
+          value={v || null}
+          onValueChange={(next) => send(next as string | null)}
+          min={min}
+          max={max}
+          name={name}
+          required={required}
+          aria-label={aria["aria-label"] ?? (type === "time" ? "Time" : "Date")}
+        />
+        <div className="flex justify-end gap-2">
+          {!required && v ? (
+            <GlassPopoverClose onClick={() => send(null)}>Clear</GlassPopoverClose>
+          ) : null}
+          <GlassPopoverClose variant="solid">Done</GlassPopoverClose>
+        </div>
+      </GlassPopoverContent>
+    </GlassPopover>
+  );
+}

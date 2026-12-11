@@ -1,154 +1,97 @@
 "use client"
 
 import * as React from "react"
-import {
-  CaretSortIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-} from "@radix-ui/react-icons"
-import * as SelectPrimitive from "@radix-ui/react-select"
 
-import { cn } from "@/lib/utils"
+import { GlassSelect } from "@/components/liquid-glass/glass-select"
 
-const Select = SelectPrimitive.Root
+/**
+ * The app's select, drawn as the Liquid Glass GlassSelect. Screens keep writing the shadcn
+ * parts (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`…); `Select`
+ * reads them and renders one glass select. The parts themselves render nothing.
+ */
 
-const SelectGroup = SelectPrimitive.Group
+type ItemProps = { value: string; disabled?: boolean; children?: React.ReactNode; className?: string }
+type TriggerProps = { className?: string; children?: React.ReactNode; "aria-label"?: string; id?: string }
+type ValueProps = { placeholder?: React.ReactNode; children?: React.ReactNode }
 
-const SelectValue = SelectPrimitive.Value
+function SelectTrigger(_: TriggerProps) {
+  return null
+}
+function SelectValue(_: ValueProps) {
+  return null
+}
+function SelectContent(_: { className?: string; children?: React.ReactNode; position?: string }) {
+  return null
+}
+function SelectItem(_: ItemProps) {
+  return null
+}
+function SelectGroup(_: { children?: React.ReactNode }) {
+  return null
+}
+function SelectLabel(_: { children?: React.ReactNode; className?: string }) {
+  return null
+}
+function SelectSeparator(_: { className?: string }) {
+  return null
+}
+const SelectScrollUpButton = SelectSeparator
+const SelectScrollDownButton = SelectSeparator
 
-const SelectTrigger = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "flex h-9 w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs ring-offset-background placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
-      className
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <CaretSortIcon className="h-4 w-4 opacity-50" />
-    </SelectPrimitive.Icon>
-  </SelectPrimitive.Trigger>
-))
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName
+type Parts = { items: ItemProps[]; trigger?: TriggerProps; placeholder?: React.ReactNode }
 
-const SelectScrollUpButton = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.ScrollUpButton>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollUpButton>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.ScrollUpButton
-    ref={ref}
-    className={cn(
-      "flex cursor-default items-center justify-center py-1",
-      className
-    )}
-    {...props}
-  >
-    <ChevronUpIcon />
-  </SelectPrimitive.ScrollUpButton>
-))
-SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName
+function read(children: React.ReactNode, parts: Parts) {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return
+    const props = child.props as Record<string, unknown> & { children?: React.ReactNode }
+    if (child.type === SelectItem) parts.items.push(props as unknown as ItemProps)
+    else if (child.type === SelectTrigger) {
+      parts.trigger = props as TriggerProps
+      read(props.children, parts)
+    } else if (child.type === SelectValue) parts.placeholder = (props as ValueProps).placeholder
+    else if (child.type === SelectLabel || child.type === SelectSeparator) return
+    else read(props.children, parts)
+  })
+  return parts
+}
 
-const SelectScrollDownButton = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.ScrollDownButton>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.ScrollDownButton>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.ScrollDownButton
-    ref={ref}
-    className={cn(
-      "flex cursor-default items-center justify-center py-1",
-      className
-    )}
-    {...props}
-  >
-    <ChevronDownIcon />
-  </SelectPrimitive.ScrollDownButton>
-))
-SelectScrollDownButton.displayName =
-  SelectPrimitive.ScrollDownButton.displayName
+/** The width the old trigger asked for, kept for the glass (the kit's select is 256px by default). */
+function widthOf(className = "") {
+  if (/(^|\s)(w-full|flex-1|grow)(\s|$)/.test(className)) return "w-full!"
+  const w = /(?:^|\s)((?:min-)?w-\S+)/.exec(className)?.[1]
+  return w ? `${w}!` : "w-full!"
+}
 
-const SelectContent = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>
->(({ className, children, position = "popper", ...props }, ref) => (
-  <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
-      ref={ref}
-      className={cn(
-        "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-        position === "popper" &&
-          "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-        className
-      )}
-      position={position}
-      {...props}
-    >
-      <SelectScrollUpButton />
-      <SelectPrimitive.Viewport
-        className={cn(
-          "p-1",
-          position === "popper" &&
-            "h-(--radix-select-trigger-height) w-full min-w-(--radix-select-trigger-width)"
-        )}
-      >
-        {children}
-      </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
-    </SelectPrimitive.Content>
-  </SelectPrimitive.Portal>
-))
-SelectContent.displayName = SelectPrimitive.Content.displayName
+export type SelectProps = {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  disabled?: boolean
+  name?: string
+  children?: React.ReactNode
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
 
-const SelectLabel = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Label>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Label
-    ref={ref}
-    className={cn("px-2 py-1.5 text-sm font-semibold", className)}
-    {...props}
-  />
-))
-SelectLabel.displayName = SelectPrimitive.Label.displayName
-
-const SelectItem = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
->(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50",
-      className
-    )}
-    {...props}
-  >
-    <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <CheckIcon className="h-4 w-4" />
-      </SelectPrimitive.ItemIndicator>
-    </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-  </SelectPrimitive.Item>
-))
-SelectItem.displayName = SelectPrimitive.Item.displayName
-
-const SelectSeparator = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Separator
-    ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-muted", className)}
-    {...props}
-  />
-))
-SelectSeparator.displayName = SelectPrimitive.Separator.displayName
+function Select({ value, defaultValue, onValueChange, disabled, name, children }: SelectProps) {
+  const { items, trigger, placeholder } = read(children, { items: [] })
+  const label = trigger?.["aria-label"] ?? name ?? "Choose"
+  return (
+    <GlassSelect
+      label={<span className="sr-only">{label}</span>}
+      options={items.map((i) => ({ value: i.value, label: i.children, disabled: i.disabled }))}
+      value={value === undefined ? undefined : value || null}
+      defaultValue={defaultValue}
+      onValueChange={(next) => {
+        if (next !== null) onValueChange?.(next)
+      }}
+      placeholder={typeof placeholder === "string" ? placeholder : undefined}
+      disabled={disabled}
+      name={name}
+      className={`gap-0! ${widthOf(trigger?.className)}`}
+    />
+  )
+}
 
 export {
   Select,

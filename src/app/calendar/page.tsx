@@ -28,7 +28,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 import { api } from "@/trpc/react";
 import { cn } from "@/lib/utils";
@@ -53,6 +53,7 @@ import { EventEditorDialog, type EventPreset, type RangeEvent } from "./componen
 import { EventDetails } from "./components/event-details";
 import { MiniMonth } from "./components/mini-month";
 import { DayTasks } from "./components/day-tasks";
+import { GlassCheckboxField, GlassSelectField } from "@/components/glass/fields";
 
 const VIEWS: { value: CalendarView; label: string; key: string }[] = [
   { value: "day", label: "Day", key: "D" },
@@ -340,8 +341,7 @@ export default function CalendarPage() {
                   <ul className="mt-1 space-y-0.5">
                     {a.calendars.map((c) => (
                       <li key={c.id} className="group flex items-center gap-2 rounded-md px-1 py-1 hover:bg-foreground/3">
-                        <input
-                          type="checkbox"
+                        <GlassCheckboxField
                           checked={c.isVisible}
                           onChange={(e) => setVisibility.mutate({ calendarId: c.id, visible: e.target.checked })}
                           className="size-4 cursor-pointer rounded border-0"
@@ -439,7 +439,7 @@ export default function CalendarPage() {
                 </button>
               ))}
             </div>
-            <select
+            <GlassSelectField
               className="h-8 rounded-md border bg-background px-2 text-[13px] sm:hidden"
               value={view}
               onChange={(e) => setView(e.target.value as CalendarView)}
@@ -450,7 +450,7 @@ export default function CalendarPage() {
                   {v.label}
                 </option>
               ))}
-            </select>
+            </GlassSelectField>
             <ModeToggle />
           </div>
         </header>

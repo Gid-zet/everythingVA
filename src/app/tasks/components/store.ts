@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { api, type RouterInputs, type RouterOutputs } from "@/trpc/react";
 import { emitReward } from "@/components/task-rewards";
 

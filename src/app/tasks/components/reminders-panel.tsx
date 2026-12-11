@@ -1,10 +1,11 @@
 "use client";
 import React from "react";
 import { Bell, BellOff, Loader2, Mail, MonitorSmartphone, Send, Smartphone, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { Button } from "@/components/ui/button";
 import { api } from "@/trpc/react";
 import { cn } from "@/lib/utils";
+import { GlassCheckboxField, GlassSelectField } from "@/components/glass/fields";
 
 /** VAPID keys are URL-safe base64; the Push API wants bytes. */
 function keyBytes(base64: string) {
@@ -175,27 +176,27 @@ export function RemindersPanel() {
         <div className="mt-4 space-y-3 text-sm">
           <label className="flex items-center justify-between gap-3">
             <span>Push reminders</span>
-            <input type="checkbox" className="size-4" checked={form.pushEnabled} onChange={(e) => setForm({ ...form, pushEnabled: e.target.checked })} />
+            <GlassCheckboxField className="size-4" checked={form.pushEnabled} onChange={(e) => setForm({ ...form, pushEnabled: e.target.checked })} />
           </label>
           <label className="flex items-center justify-between gap-3">
             <span>Tasks with a time: remind me</span>
-            <select className={field} value={form.defaultReminderMinutes} onChange={(e) => setForm({ ...form, defaultReminderMinutes: Number(e.target.value) })}>
+            <GlassSelectField className={field} value={form.defaultReminderMinutes} onChange={(e) => setForm({ ...form, defaultReminderMinutes: Number(e.target.value) })}>
               {[0, 5, 10, 15, 30, 60, 120].map((m) => (
                 <option key={m} value={m}>
                   {m === 0 ? "at the due time" : m < 60 ? `${m} min before` : `${m / 60} h before`}
                 </option>
               ))}
-            </select>
+            </GlassSelectField>
           </label>
           <label className="flex items-center justify-between gap-3">
             <span>Tasks due on a day: remind me at</span>
-            <select className={field} value={form.dateOnlyReminderHour} onChange={(e) => setForm({ ...form, dateOnlyReminderHour: Number(e.target.value) })}>
+            <GlassSelectField className={field} value={form.dateOnlyReminderHour} onChange={(e) => setForm({ ...form, dateOnlyReminderHour: Number(e.target.value) })}>
               {hours.map((h) => (
                 <option key={h.h} value={h.h}>
                   {h.label}
                 </option>
               ))}
-            </select>
+            </GlassSelectField>
           </label>
         </div>
 
@@ -207,28 +208,28 @@ export function RemindersPanel() {
           <div className="mt-3 space-y-3 text-sm">
             <label className="flex items-center justify-between gap-3">
               <span>Send the digest</span>
-              <input type="checkbox" className="size-4" checked={form.digestEnabled} onChange={(e) => setForm({ ...form, digestEnabled: e.target.checked })} />
+              <GlassCheckboxField className="size-4" checked={form.digestEnabled} onChange={(e) => setForm({ ...form, digestEnabled: e.target.checked })} />
             </label>
             <label className="flex items-center justify-between gap-3">
               <span>At</span>
-              <select className={field} value={form.digestHour} onChange={(e) => setForm({ ...form, digestHour: Number(e.target.value) })}>
+              <GlassSelectField className={field} value={form.digestHour} onChange={(e) => setForm({ ...form, digestHour: Number(e.target.value) })}>
                 {hours.map((h) => (
                   <option key={h.h} value={h.h}>
                     {h.label}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </label>
             <label className="flex items-center justify-between gap-3">
               <span>From and to</span>
-              <select className={cn(field, "max-w-[16rem]")} value={form.digestAccountId ?? ""} onChange={(e) => setForm({ ...form, digestAccountId: e.target.value || null })}>
+              <GlassSelectField className={cn(field, "max-w-[16rem]")} value={form.digestAccountId ?? ""} onChange={(e) => setForm({ ...form, digestAccountId: e.target.value || null })}>
                 <option value="">First connected account</option>
                 {data.accounts.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.emailAddress}
                   </option>
                 ))}
-              </select>
+              </GlassSelectField>
             </label>
           </div>
         </div>
