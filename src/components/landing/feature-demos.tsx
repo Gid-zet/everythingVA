@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Archive, Check, CornerDownLeft, Sparkles, Star, Tag } from "lucide-react";
+import { Archive, Check, CornerDownLeft, Plus, Star, Tag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useInView, useTypewriter } from "./hooks";
 
@@ -51,8 +51,8 @@ export function AskDemo() {
             onClick={() => setI(j)}
             aria-pressed={i === j}
             className={cn(
-              "rounded-full border px-3 py-1 text-[12px] transition-colors",
-              i === j ? "border-brand/40 bg-brand-soft text-brand" : "bg-background text-muted-foreground hover:text-foreground",
+              "min-h-11 rounded-full border px-3.5 text-[13px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 sm:min-h-9",
+              i === j ? "border-foreground/40 bg-foreground/10 text-foreground" : "bg-background text-muted-foreground hover:text-foreground",
             )}
           >
             {x.q}
@@ -89,7 +89,7 @@ export function UnsubscribeDemo() {
               aria-pressed={state[i]}
               aria-label={`${state[i] ? "Keep" : "Unsubscribe from"} ${s.name}`}
               className={cn(
-                "w-[96px] rounded-full py-1 text-center text-[11px] font-medium transition-all duration-200 active:scale-95",
+                "min-h-11 w-[104px] rounded-full text-center text-[12px] font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 sm:min-h-8",
                 state[i] ? "bg-foreground text-background" : "border border-foreground/15 text-muted-foreground hover:border-foreground/30 hover:text-foreground",
               )}
             >
@@ -98,8 +98,8 @@ export function UnsubscribeDemo() {
           </li>
         ))}
       </ul>
-      <p className="mt-5 text-[13px] text-muted-foreground">
-        <span className="font-semibold tabular-nums text-foreground transition-all">{saved}</span> emails a month you&apos;ll no longer get.
+      <p className="mt-5 text-[14px] text-muted-foreground">
+        <span className="font-semibold tabular-nums text-foreground">{saved}</span> emails a month you&apos;ll no longer get.
       </p>
     </div>
   );
@@ -130,7 +130,7 @@ export function DraftDemo() {
       className="mt-6 cursor-text rounded-2xl border border-foreground/8 p-4 text-[14px] leading-relaxed outline-hidden transition-shadow focus-visible:ring-2 focus-visible:ring-ring"
     >
       {TYPED}
-      <span className={cn("transition-colors duration-300", accepted ? "text-foreground" : "text-muted-foreground/55")}>{GHOST}</span>
+      <span className={cn("transition-colors duration-300", accepted ? "text-foreground" : "text-muted-foreground")}>{GHOST}</span>
       {accepted && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-foreground" />}
       <span className="mt-3 flex items-center gap-1.5 text-[11px] text-muted-foreground">
         {accepted ? (
@@ -179,11 +179,11 @@ export function OrganizerDemo() {
               aria-pressed={on}
               onClick={() => setActive((a) => (on ? a.filter((x) => x !== i) : [...a, i]))}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] transition-all duration-200 active:scale-95",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 sm:min-h-9",
                 on ? "border-brand bg-brand text-brand-foreground" : "bg-background text-muted-foreground hover:text-foreground",
               )}
             >
-              {on ? <Check className="size-3" /> : <Sparkles className="size-3" />}
+              {on ? <Check className="size-3" /> : <Plus className="size-3" />}
               {r.prompt}
             </button>
           );
@@ -197,8 +197,8 @@ export function OrganizerDemo() {
             <li
               key={m.subject}
               className={cn(
-                "flex items-center gap-3 rounded-xl border border-foreground/[0.07] bg-background px-3 py-2 text-[13px] transition-all duration-500",
-                archived && "translate-x-3 opacity-40",
+                "flex items-center gap-3 rounded-xl border border-foreground/[0.07] bg-background px-3 py-2 text-[13px] transition-[transform,opacity] duration-300",
+                archived && "translate-x-3 opacity-60",
               )}
             >
               <span className="w-24 shrink-0 truncate font-medium">{m.from}</span>
@@ -217,7 +217,7 @@ export function OrganizerDemo() {
           );
         })}
       </ul>
-      <p className="mt-3 flex items-center gap-1.5 text-[12px] text-muted-foreground">
+      <p className="mt-3 flex items-center gap-1.5 text-[13px] text-muted-foreground">
         <CornerDownLeft className="size-3" /> Tap a rule to see it work. In the app you just describe it.
       </p>
     </div>

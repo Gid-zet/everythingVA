@@ -104,9 +104,9 @@ export function KeyboardDemo() {
 
   return (
     <div ref={ref} className="w-full">
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/4 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
+      <div className="overflow-hidden rounded-xl border border-white/10 bg-white/4">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-[12px] text-white/50">
-          <span>Inbox · {visible.length}</span>
+          <span>Inbox ({visible.length})</span>
           <span aria-live="polite" className="truncate pl-4 text-white/70">
             {log}
           </span>
@@ -114,8 +114,8 @@ export function KeyboardDemo() {
         <ul className="relative min-h-[236px]">
           {inboxZero ? (
             <li className="flex h-[236px] flex-col items-center justify-center gap-1 text-center">
-              <span className="font-display text-3xl font-semibold text-white">Inbox zero</span>
-              <span className="text-[13px] text-white/50">Press U to bring everything back.</span>
+              <span className="font-serif text-3xl italic text-white">Inbox zero</span>
+              <span className="text-[14px] text-white/70">Press U to bring everything back.</span>
             </li>
           ) : (
             visible.map((r, i) => {
@@ -125,11 +125,10 @@ export function KeyboardDemo() {
                   key={r.id}
                   className={cn(
                     "relative flex items-center gap-3 border-b border-white/6 px-4 py-3 text-[13px] transition-colors duration-150",
-                    sel ? "bg-[hsl(var(--brand)/0.22)]" : "",
+                    sel ? "bg-white/12" : "",
                   )}
                   onClick={() => setCursor(i)}
                 >
-                  {sel && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[hsl(var(--brand))]" />}
                   <span className="w-28 shrink-0 truncate font-medium text-white">{r.from}</span>
                   <span className="min-w-0 flex-1 truncate text-white/60">{r.subject}</span>
                   {r.starred && <Star className="size-3.5 shrink-0 fill-amber-400 text-amber-400" aria-label="Starred" />}
@@ -151,20 +150,18 @@ export function KeyboardDemo() {
           >
             <kbd
               className={cn(
-                "inline-flex size-14 items-center justify-center rounded-xl border font-sans text-xl font-semibold text-white transition-all duration-100 sm:size-16 sm:text-2xl",
-                "border-white/15 bg-linear-to-b from-white/[0.14] to-white/4 shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_-3px_0_rgba(0,0,0,0.35)_inset,0_6px_14px_-6px_rgba(0,0,0,0.6)]",
-                "group-focus-visible:ring-2 group-focus-visible:ring-white/60",
-                pressed === k.key &&
-                  "translate-y-[2px] border-[hsl(var(--brand)/0.8)] from-[hsl(var(--brand))] to-[hsl(var(--brand)/0.7)] shadow-[0_1px_0_rgba(255,255,255,0.25)_inset,0_-1px_0_rgba(0,0,0,0.35)_inset,0_0_24px_hsl(var(--brand)/0.6)]",
+                "inline-flex size-14 items-center justify-center rounded-xl border border-white/15 bg-white/8 font-mono text-xl font-semibold text-white shadow-[0_-3px_0_rgba(0,0,0,0.35)_inset] transition-[transform,background-color,color] duration-150 group-hover:bg-white/12 sm:size-16 sm:text-2xl",
+                "group-focus-visible:ring-2 group-focus-visible:ring-white/70",
+                pressed === k.key && "translate-y-[2px] bg-white text-black shadow-none",
               )}
             >
               {k.label}
             </kbd>
-            <span className="text-[11px] text-white/50">{k.hint}</span>
+            <span className="text-[12px] text-white/70">{k.hint}</span>
           </button>
         ))}
       </div>
-      <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[12px] text-white/40">
+      <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[13px] text-white/60">
         <Archive className="size-3" /> Try it: these keys work right now.
       </p>
     </div>

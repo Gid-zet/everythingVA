@@ -2,66 +2,74 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import localFont from "next/font/local";
-import { Check, KeyRound, LockKeyhole, Unplug } from "lucide-react";
+import { Check } from "lucide-react";
 import { LoginLink, RegisterLink } from "@kinde-oss/kinde-auth-nextjs/components";
 
 import { getKindeServerSession } from "@/lib/kinde";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { FramedHero } from "@/components/landing/framed-hero";
 import { ModulesBento } from "@/components/landing/modules-bento";
-import { Marquee, ScrollEffects } from "@/components/landing/scroll-effects";
+import { ScrollEffects } from "@/components/landing/scroll-effects";
 import { AskDemo, DraftDemo, OrganizerDemo, UnsubscribeDemo } from "@/components/landing/feature-demos";
 import { CalendarDemo } from "@/components/landing/calendar-demo";
 import { KeyboardDemo } from "@/components/landing/keyboard-demo";
 import { cn } from "@/lib/utils";
 import { FREE_ACCOUNTS_PER_USER, FREE_CREDITS_PER_DAY, PRO_ACCOUNTS_PER_USER } from "@/app/constants";
 
-// Bundled from @fontsource rather than fetched from Google Fonts during the build.
-const display = localFont({
-  src: "../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
+// Homepage faces, bundled from @fontsource so the build never fetches fonts.
+// Atkinson Hyperlegible Next was drawn for readers with low vision: right for an app that is mostly
+// reading mail. Newsreader is a serif made for long reading on screens, which gives the headings the
+// calm of a well-set letter rather than a startup grotesk.
+const body = localFont({
+  src: "../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2",
   weight: "200 800",
-  variable: "--font-display-face",
+  variable: "--font-landing-body",
   display: "swap",
   fallback: ["system-ui", "sans-serif"],
 });
 const serif = localFont({
-  src: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
-  weight: "400",
-  variable: "--font-serif-face",
+  src: [
+    { path: "../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2", style: "normal" },
+    { path: "../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2", style: "italic" },
+  ],
+  weight: "200 800",
+  variable: "--font-landing-serif",
   display: "swap",
+  preload: true,
   fallback: ["Georgia", "serif"],
 });
 
 const primaryBtn =
-  "inline-flex h-11 items-center justify-center rounded-[14px] bg-white px-5 text-[14px] font-semibold text-black transition-all hover:bg-white/90 active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex h-11 items-center justify-center rounded-[14px] bg-white px-5 text-[14px] font-semibold text-black transition-[background-color,transform] duration-150 hover:bg-white/90 active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
 const secondaryBtn =
   "inline-flex h-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/3 px-5 text-[14px] font-semibold text-white/80 transition-colors hover:border-white/20 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50";
 
-/** Section heading: light grotesk with a white→fade fill; `dim` part is quieter. */
+/** Section heading in Newsreader. The `dim` part turns italic: the page's one highlight idea,
+ *  like a second voice finishing the sentence. */
 function Heading({ children, dim, className }: { children: React.ReactNode; dim?: React.ReactNode; className?: string }) {
   return (
     <h2
       data-reveal
       className={cn(
-        "max-w-[18ch] text-balance font-sans text-[clamp(2.25rem,5vw,3.5rem)] font-normal leading-[1.05] tracking-[-0.045em]",
+        "max-w-[20ch] text-balance font-serif text-[clamp(2.25rem,5vw,3.5rem)] font-normal leading-[1.08] tracking-[-0.015em] text-white",
         className,
       )}
     >
-      <span className="text-gradient">{children}</span>
-      {dim && <span className="text-white/40"> {dim}</span>}
+      {children}
+      {dim && <em className="text-white/60"> {dim}</em>}
     </h2>
   );
 }
 
 const Lead = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <p className={cn("mt-5 max-w-[54ch] text-[18px] leading-[1.6] text-[hsl(var(--muted-foreground))]", className)}>{children}</p>
+  <p className={cn("mt-5 max-w-[54ch] text-pretty text-[18px] leading-[1.55] text-[hsl(var(--muted-foreground))]", className)}>{children}</p>
 );
 
 const CardTitle = ({ children }: { children: React.ReactNode }) => (
-  <h3 className="text-[18px] font-medium tracking-[-0.01em] text-white">{children}</h3>
+  <h3 className="text-[18px] font-semibold text-white">{children}</h3>
 );
 const CardText = ({ children }: { children: React.ReactNode }) => (
-  <p className="mt-1.5 max-w-[46ch] text-[14px] leading-relaxed text-[hsl(var(--muted-foreground))]">{children}</p>
+  <p className="mt-1.5 max-w-[46ch] text-[16px] leading-normal text-[hsl(var(--muted-foreground))]">{children}</p>
 );
 
 // Pill buttons for the white canvases.
@@ -111,14 +119,14 @@ const LandingPage = async () => {
   );
 
   return (
-    <div className={cn(display.variable, serif.variable, "dark landing min-h-screen overflow-x-hidden text-[hsl(var(--foreground))] antialiased")}>
-      <header className="sticky top-0 z-40 bg-black/85 backdrop-blur-xl">
+    <div className={cn(body.variable, serif.variable, "dark landing min-h-screen font-sans overflow-x-hidden text-[hsl(var(--foreground))] antialiased")}>
+      <header className="sticky top-0 z-40 bg-black">
         <nav className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50" aria-label="EverythingVA home">
+          <Link href="/" className="flex h-11 items-center gap-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50" aria-label="EverythingVA home">
             <Image src="/logo.png" alt="" width={24} height={24} className="rounded-md invert" />
-            <span className="text-[16px] font-semibold tracking-[-0.02em] text-white">EverythingVA</span>
+            <span className="text-[16px] font-bold text-white">EverythingVA</span>
           </Link>
-          <div className="hidden items-center gap-6 text-[14px] text-white/60 md:flex">
+          <div className="hidden items-center gap-6 text-[15px] text-white/70 md:flex">
             {[
               ["Features", "#features"],
               ["Organizer", "#organizer"],
@@ -126,20 +134,20 @@ const LandingPage = async () => {
               ["Shortcuts", "#keyboard"],
               ["Pricing", "#pricing"],
             ].map(([label, href]) => (
-              <a key={href} href={href} className="transition-colors hover:text-white">
+              <a key={href} href={href} className="rounded-sm transition-colors duration-150 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white/70">
                 {label}
               </a>
             ))}
           </div>
           <div className="ml-auto flex items-center gap-2">
             {signedIn ? (
-              <Link href="/mail" className={cn(primaryBtn, "h-9 rounded-full px-4 text-[13px]")}>
+              <Link href="/mail" className={cn(primaryBtn, "rounded-full px-4 text-[14px]")}>
                 Open inbox
               </Link>
             ) : (
               <>
-                <LoginLink className="hidden px-3 text-[14px] text-white/60 transition-colors hover:text-white sm:inline">Log in</LoginLink>
-                <RegisterLink className={cn(primaryBtn, "h-9 rounded-full px-4 text-[13px]")}>Get started</RegisterLink>
+                <LoginLink className="hidden h-11 items-center px-3 text-[15px] text-white/70 transition-colors duration-150 hover:text-white sm:inline-flex">Log in</LoginLink>
+                <RegisterLink className={cn(primaryBtn, "rounded-full px-4 text-[14px]")}>Get started</RegisterLink>
               </>
             )}
           </div>
@@ -151,20 +159,13 @@ const LandingPage = async () => {
         <FramedHero actions={heroCta} />
         <ModulesBento />
 
-        {/* Providers */}
-        <section aria-label="Works with" className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8">
-          <p className="text-center text-[14px] text-white/45">Works with the inbox you already have</p>
-          <Marquee
-            items={["Gmail", "Google Workspace", "Outlook", "Microsoft 365", "iCloud", "IMAP"]}
-            className="mx-auto mt-6 max-w-[900px] overflow-hidden text-[22px] font-medium tracking-[-0.02em] text-white/55"
-          />
-        </section>
-
-        <div className="hairline-x mx-auto max-w-[1200px]" />
+        <p className="mx-auto max-w-[1200px] px-5 pt-20 text-[18px] leading-normal text-white/70 sm:px-8">
+          Works with the inbox you already have: Gmail, Google Workspace, Outlook, Microsoft 365, iCloud and any IMAP account.
+        </p>
 
         {/* Features */}
         <section id="features" className="scroll-mt-20">
-          <div className="mx-auto max-w-[1200px] px-5 py-28 sm:px-8 lg:py-36">
+          <div className="mx-auto max-w-[1200px] px-5 pb-24 pt-16 sm:px-8 lg:pb-32">
             <Heading dim="Try it right here.">Everything your inbox should already do.</Heading>
             <Lead>Each card below is the real interaction, running in your browser. No sign-up needed to play.</Lead>
 
@@ -203,11 +204,9 @@ const LandingPage = async () => {
           </div>
         </section>
 
-        <div className="hairline-x mx-auto max-w-[1200px]" />
-
         {/* Calendar */}
         <section id="calendar" className="scroll-mt-20">
-          <div className="mx-auto max-w-[1200px] px-5 py-28 sm:px-8 lg:py-36">
+          <div className="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 lg:py-32">
             <Heading dim="Not in another tab.">Your calendar, beside your inbox.</Heading>
             <Lead>
               Google and Outlook calendars side by side. Turn an email into an event, answer invitations and see when
@@ -219,15 +218,13 @@ const LandingPage = async () => {
           </div>
         </section>
 
-        <div className="hairline-x mx-auto max-w-[1200px]" />
-
         {/* Keyboard */}
         <section id="keyboard" className="scroll-mt-16">
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-14 px-5 py-28 sm:px-8 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:py-36">
             <div>
               <Heading dim="Your hands stay on the keys.">Built for speed.</Heading>
               <Lead>Move, finish and search without the mouse. Select a run of threads and clear them in one keystroke.</Lead>
-              <dl className="mt-10 grid max-w-md grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-[15px]">
+              <dl className="mt-10 grid max-w-md grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-[16px]">
                 {[
                   ["J  K", "Next and previous thread"],
                   ["E", "Archive"],
@@ -237,8 +234,8 @@ const LandingPage = async () => {
                   ["/", "Search"],
                 ].map(([k, v]) => (
                   <React.Fragment key={k}>
-                    <dt className="whitespace-pre font-mono text-[13px] text-white">{k}</dt>
-                    <dd className="text-white/55">{v}</dd>
+                    <dt className="whitespace-pre font-mono text-[14px] text-white">{k}</dt>
+                    <dd className="text-white/70">{v}</dd>
                   </React.Fragment>
                 ))}
               </dl>
@@ -249,53 +246,37 @@ const LandingPage = async () => {
           </div>
         </section>
 
-        <div className="hairline-x mx-auto max-w-[1200px]" />
-
         {/* Trust */}
-        <section aria-labelledby="trust" className="mx-auto max-w-[1200px] px-5 py-28 sm:px-8 lg:py-36">
+        <section aria-labelledby="trust" className="mx-auto grid max-w-[1200px] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_1.2fr] lg:py-32">
           <Heading dim="Always.">
             <span id="trust">You stay in control.</span>
           </Heading>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
+          <dl className="space-y-8">
             {[
-              {
-                icon: KeyRound,
-                title: "We never see your password",
-                text: "You sign in on Google's, Microsoft's or your mail server's own page. We receive an access grant, nothing more.",
-              },
-              {
-                icon: LockKeyhole,
-                title: "Encrypted at rest",
-                text: "Access tokens are encrypted on our servers and never sent to your browser.",
-              },
-              {
-                icon: Unplug,
-                title: "Leave whenever you like",
-                text: "Disconnecting revokes access and deletes our copy. Nothing is removed from your mailbox.",
-              },
-            ].map((f) => (
-              <div key={f.title} className="glow-card p-7">
-                <span className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/4">
-                  <f.icon className="size-[18px] text-white/80" />
-                </span>
-                <h3 className="mt-6 text-[16px] font-medium text-white">{f.title}</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-[hsl(var(--muted-foreground))]">{f.text}</p>
+              [
+                "We never see your password",
+                "You sign in on Google's, Microsoft's or your mail server's own page. We receive an access grant, nothing more.",
+              ],
+              ["Your tokens are encrypted", "Access tokens are encrypted on our servers and never sent to your browser."],
+              ["You can leave whenever you like", "Disconnecting revokes access and deletes our copy. Nothing is removed from your mailbox."],
+            ].map(([title, text]) => (
+              <div key={title} data-reveal>
+                <dt className="text-[18px] font-semibold text-white">{title}</dt>
+                <dd className="mt-1 max-w-[52ch] text-[16px] leading-normal text-[hsl(var(--muted-foreground))]">{text}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
-
-        <div className="hairline-x mx-auto max-w-[1200px]" />
 
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-20">
-          <div className="mx-auto max-w-[1200px] px-5 py-28 sm:px-8 lg:py-36">
+          <div className="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 lg:py-32">
             <Heading dim="Upgrade when it earns it.">Start free.</Heading>
             <div className="mt-14 grid gap-4 md:grid-cols-2">
               <div className="glow-card p-8 md:p-10">
-                <h3 className="text-[18px] font-medium text-white">Free</h3>
-                <p className="mt-1 text-[14px] text-[hsl(var(--muted-foreground))]">Try it on your real inbox.</p>
-                <ul className="mt-8 space-y-3 text-[15px] text-white/85">
+                <h3 className="text-[18px] font-semibold text-white">Free</h3>
+                <p className="mt-1 text-[16px] text-[hsl(var(--muted-foreground))]">Try it on your real inbox.</p>
+                <ul className="mt-8 space-y-3 text-[16px] text-white/85">
                   {[
                     `${FREE_CREDITS_PER_DAY} AI questions a day`,
                     `Up to ${FREE_ACCOUNTS_PER_USER} email accounts`,
@@ -303,7 +284,7 @@ const LandingPage = async () => {
                     "Calendar, bulk unsubscribe and snooze",
                   ].map((f) => (
                     <li key={f} className="flex gap-3">
-                      <Check className="mt-0.5 size-4 shrink-0 text-white/40" />
+                      <Check className="mt-1 size-4 shrink-0 text-white/60" />
                       {f}
                     </li>
                   ))}
@@ -316,15 +297,10 @@ const LandingPage = async () => {
                   )}
                 </div>
               </div>
-              <div className="glow-card overflow-hidden p-8 md:p-10">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full blur-3xl"
-                  style={{ background: "hsl(var(--brand) / 0.25)" }}
-                />
-                <h3 className="relative text-[18px] font-medium text-white">Pro</h3>
-                <p className="relative mt-1 text-[14px] text-[hsl(var(--muted-foreground))]">For people who live in their inbox.</p>
-                <ul className="relative mt-8 space-y-3 text-[15px] text-white/85">
+              <div className="glow-card p-8 md:p-10">
+                <h3 className="text-[18px] font-semibold text-white">Pro</h3>
+                <p className="mt-1 text-[16px] text-[hsl(var(--muted-foreground))]">For people who live in their inbox.</p>
+                <ul className="mt-8 space-y-3 text-[16px] text-white/85">
                   {[
                     "Unlimited AI questions",
                     `Up to ${PRO_ACCOUNTS_PER_USER} email accounts`,
@@ -332,12 +308,12 @@ const LandingPage = async () => {
                     "Manage or cancel anytime in the app",
                   ].map((f) => (
                     <li key={f} className="flex gap-3">
-                      <Check className="mt-0.5 size-4 shrink-0 text-[hsl(var(--brand))]" />
+                      <Check className="mt-1 size-4 shrink-0 text-white" />
                       {f}
                     </li>
                   ))}
                 </ul>
-                <div className="relative mt-10">
+                <div className="mt-10">
                   {signedIn ? (
                     <Link href="/mail" className={primaryBtn}>Upgrade from your inbox</Link>
                   ) : (
@@ -350,33 +326,28 @@ const LandingPage = async () => {
         </section>
 
         {/* Closing */}
-        <section className="relative overflow-hidden border-t border-white/6">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[900px] -translate-x-1/2"
-            style={{ background: "radial-gradient(closest-side, rgb(255 255 255 / 0.08), transparent)" }}
-          />
-          <div className="relative mx-auto max-w-[1200px] px-5 py-32 text-center sm:px-8 lg:py-44">
-            <h2 className="mx-auto max-w-[14ch] font-serif text-[clamp(3rem,8vw,5.5rem)] font-normal leading-none tracking-[-0.02em] text-gradient">
-              Get your hours back.
+        <section className="bg-[hsl(var(--card))]">
+          <div className="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 lg:py-32">
+            <h2 className="max-w-[14ch] text-balance font-serif text-[clamp(3rem,8vw,5.5rem)] font-normal leading-none tracking-[-0.02em] text-white">
+              Get your hours <em>back.</em>
             </h2>
-            <p className="mx-auto mt-6 max-w-[44ch] text-[18px] text-[hsl(var(--muted-foreground))]">
+            <p className="mt-6 max-w-[44ch] text-[18px] text-[hsl(var(--muted-foreground))]">
               Connect an inbox in under a minute. Free to start, no card needed.
             </p>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">{cta}</div>
+            <div className="mt-10 flex flex-wrap items-center gap-3">{cta}</div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/6">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-10 text-[13px] text-white/45 sm:flex-row sm:items-center sm:px-8">
+      <footer>
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-10 text-[14px] text-white/70 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-center gap-2.5">
             <Image src="/logo.png" alt="" width={20} height={20} className="rounded-md invert" />
-            <span className="font-semibold text-white/80">EverythingVA</span>
+            <span className="font-bold text-white">EverythingVA</span>
           </div>
           <div className="flex gap-6 sm:ml-auto">
-            <Link href="/privacy" className="transition-colors hover:text-white">Privacy</Link>
-            <Link href="/terms-of-service" className="transition-colors hover:text-white">Terms</Link>
+            <Link href="/privacy" className="inline-flex h-11 min-w-11 items-center justify-center transition-colors duration-150 hover:text-white">Privacy</Link>
+            <Link href="/terms-of-service" className="inline-flex h-11 min-w-11 items-center justify-center transition-colors duration-150 hover:text-white">Terms</Link>
           </div>
         </div>
       </footer>
