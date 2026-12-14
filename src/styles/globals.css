@@ -189,62 +189,12 @@
   backdrop-filter: blur(16px);
 }
 
-@utility text-gradient {
-  /* White → 50% white fill for large headings */
-  background-image: linear-gradient(
-    to right bottom,
-    #fff 30%,
-    rgb(255 255 255 / 0.5)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 @utility glow-card {
-  /* Dark product window: hairline border, soft light on the top edge */
+  /* Homepage card: one flat raised surface with a hairline edge. No gradients or glows. */
   position: relative;
-  isolation: isolate;
-  border-radius: 24px;
+  border-radius: 20px;
   border: 1px solid rgb(255 255 255 / 0.08);
-  background:
-    radial-gradient(
-      120% 60% at 50% 0%,
-      rgb(255 255 255 / 0.06),
-      transparent 60%
-    ),
-    linear-gradient(
-      to bottom,
-      rgb(255 255 255 / 0.025),
-      rgb(255 255 255 / 0.01)
-    );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 30px 80px -40px rgb(0 0 0 / 0.9);
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -1px -1px auto -1px;
-    height: 1px;
-    border-radius: 24px 24px 0 0;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgb(255 255 255 / 0.35),
-      transparent
-    );
-    z-index: -1;
-  }
-}
-
-@utility hairline-x {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 0.12),
-    transparent
-  );
-  height: 1px;
+  background: hsl(var(--card));
 }
 
 @layer base {
@@ -408,8 +358,17 @@
     --border: 0 0% 13%;
     --input: 0 0% 15%;
     --sidebar: 0 0% 3.5%;
-    --brand: 244 90% 72%;
-    --brand-soft: 244 40% 16%;
+    /* One cool accent (sky), kept for the live state inside the demos.
+       Contrast, calculated: accent on black 11.1:1, on cards 10.5:1, on accent-soft 8.1:1;
+       accent-foreground on accent 10.1:1. */
+    --brand: 196 80% 66%;
+    --brand-foreground: 200 30% 6%;
+    --brand-soft: 196 45% 13%;
+    /* Faces for the homepage only: Atkinson Hyperlegible Next for reading, Newsreader for headings. */
+    --font-geist-sans: var(--font-landing-body);
+    --font-tight-face: var(--font-landing-serif);
+    --font-display-face: var(--font-landing-serif);
+    --font-serif-face: var(--font-landing-serif);
     background: #000;
   }
 }
@@ -464,28 +423,16 @@
 .landing.reveal-ready .glow-card,
 .landing.reveal-ready [data-reveal] {
   opacity: 0;
-  transform: translateY(28px) scale(0.985);
-  filter: blur(6px);
+  transform: translateY(12px);
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-    filter 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 .landing.reveal-ready .glow-card.revealed,
 .landing.reveal-ready [data-reveal].revealed {
   opacity: 1;
   transform: none;
-  filter: none;
 }
-
-/* Endless marquee */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track { animation: marquee 28s linear infinite; }
-.marquee-track:hover { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
 
 /* Tailwind v4 dropped the pointer cursor on buttons; keep the v3 behaviour. */
 @layer base {

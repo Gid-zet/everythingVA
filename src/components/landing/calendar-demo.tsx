@@ -22,9 +22,9 @@ const EVENTS: Ev[] = [
 ];
 
 const COLORS = {
-  work: "border-l-[hsl(var(--brand))] bg-[hsl(var(--brand)/0.12)] text-foreground",
-  personal: "border-l-emerald-500 bg-emerald-500/10 text-foreground",
-  new: "border-l-amber-500 bg-amber-500/15 text-foreground",
+  work: "bg-white/12 text-foreground",
+  personal: "bg-emerald-500/15 text-foreground",
+  new: "bg-brand text-brand-foreground",
 };
 
 /** Email → event: one click and the lunch lands on Wednesday at noon. */
@@ -53,7 +53,7 @@ export function CalendarDemo() {
             <button
               type="button"
               onClick={() => setAdded(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-foreground px-4 text-[13px] font-medium text-background transition-transform hover:-translate-y-px active:scale-95"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-4 text-[14px] font-medium text-background transition-[transform,opacity] duration-150 hover:opacity-90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
             >
               <CalendarPlus className="size-4" /> Add to calendar
             </button>
@@ -62,7 +62,7 @@ export function CalendarDemo() {
               <span className="inline-flex h-9 items-center gap-2 rounded-full bg-emerald-500/10 px-4 text-[13px] font-medium text-emerald-700 dark:text-emerald-300">
                 <Check className="size-4" /> Added for Wed, 12:00
               </span>
-              <button type="button" onClick={() => setAdded(false)} className="inline-flex h-9 items-center gap-1 rounded-full px-3 text-[12px] text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={() => setAdded(false)} className="inline-flex h-11 items-center gap-1 rounded-full px-3 text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-white/70">
                 <Undo2 className="size-3.5" /> Undo
               </button>
             </>
@@ -102,9 +102,9 @@ export function CalendarDemo() {
                     <div
                       key={e.title + e.start}
                       className={cn(
-                        "absolute inset-x-1 overflow-hidden rounded-md border-l-[3px] px-1.5 py-1 text-[11px] font-medium leading-tight",
+                        "absolute inset-x-1 overflow-hidden rounded-md px-1.5 py-1 text-[11px] font-medium leading-tight",
                         isNew ? COLORS.new : COLORS[e.color],
-                        isNew && "animate-in fade-in slide-in-from-top-3 zoom-in-95 duration-500",
+                        isNew && "animate-in fade-in slide-in-from-top-2 duration-300",
                       )}
                       style={{ top: (e.start - START) * ROW + 1, height: e.len * ROW - 3 }}
                     >
@@ -120,10 +120,10 @@ export function CalendarDemo() {
         </div>
         <div className="flex flex-wrap gap-4 border-t px-3 py-2 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-[hsl(var(--brand))]" /> Work · Google
+            <span className="size-2 rounded-full bg-white/40" /> Work (Google)
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="size-2 rounded-full bg-emerald-500" /> Personal · Outlook
+            <span className="size-2 rounded-full bg-emerald-500" /> Personal (Outlook)
           </span>
         </div>
       </div>

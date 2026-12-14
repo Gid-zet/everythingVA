@@ -7,7 +7,7 @@ import { animate, motion, useInView, useReducedMotion, type Variants } from "fra
 export function Reveal({
   children,
   delay = 0,
-  y = 28,
+  y = 12,
   className,
   as = "div",
 }: {
@@ -22,20 +22,20 @@ export function Reveal({
   return (
     <M
       className={className}
-      initial={reduce ? false : { opacity: 0, y, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={reduce ? false : { opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-12% 0px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </M>
   );
 }
 
-const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };
 const item: Variants = {
-  hidden: { opacity: 0, y: 26, scale: 0.98 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
 };
 
 /** A group whose direct `StaggerItem`s reveal one after another. */
@@ -65,7 +65,7 @@ export function CountIn({ to, suffix = "", className }: { to: number; suffix?: s
   const [v, setV] = React.useState(reduce ? to : 0);
   React.useEffect(() => {
     if (!inView || reduce) return;
-    const c = animate(0, to, { duration: 1.4, ease: [0.22, 1, 0.36, 1], onUpdate: (x) => setV(Math.round(x)) });
+    const c = animate(0, to, { duration: 0.4, ease: [0.22, 1, 0.36, 1], onUpdate: (x) => setV(Math.round(x)) });
     return () => c.stop();
   }, [inView, reduce, to]);
   return (
@@ -86,7 +86,7 @@ export function FillBar({ pct, className, barClassName }: { pct: number; classNa
         initial={reduce ? false : { width: 0 }}
         whileInView={{ width: `${pct}%` }}
         viewport={{ once: true, margin: "-10% 0px" }}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
         style={reduce ? { width: `${pct}%` } : undefined}
       />
     </div>

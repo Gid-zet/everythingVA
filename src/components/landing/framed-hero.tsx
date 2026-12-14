@@ -1,121 +1,45 @@
 "use client";
 
 import React from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { Bell, CalendarDays, Check, Flame, Inbox, Landmark, ListTodo, Mail, Search, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { Bell, CalendarDays, Check, Flame, Inbox, Landmark, ListTodo, Mail, PenLine, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Framed hero: a large white canvas inside the dark page, a tight display
- * headline that rises in word by word, drifting colour, and a product
- * window that tilts up as you scroll and then plays a short, looping
- * "day in the app" on its own (paused off-screen and with reduced motion).
+ * Framed hero: a white canvas inside the dark page with the headline set in
+ * Newsreader, then a product window that plays a short "day in the app" on
+ * its own (paused off-screen, and not at all with reduced motion).
  */
 export function FramedHero({ actions }: { actions: React.ReactNode }) {
   const reduce = useReducedMotion();
-  const words = "Mail, calendar and tasks in one calm place.".split(" ");
+  const rise = (delay: number) =>
+    reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.35, delay, ease: [0.22, 1, 0.36, 1] as const } };
   return (
     <section className="px-3 pb-3 sm:px-5 sm:pb-5">
-      <div className="relative overflow-hidden rounded-[28px] bg-white text-neutral-950 sm:rounded-[36px]">
-        {/* Drifting colour wash */}
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute -left-40 -top-56 size-[620px] rounded-full bg-indigo-400/25 blur-[110px]"
-          animate={reduce ? undefined : { x: [0, 120, 40, 0], y: [0, 60, 120, 0] }}
-          transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute -right-40 -top-40 size-[560px] rounded-full bg-sky-300/30 blur-[110px]"
-          animate={reduce ? undefined : { x: [0, -100, -30, 0], y: [0, 90, 20, 0] }}
-          transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          aria-hidden
-          className="pointer-events-none absolute left-1/3 top-40 size-[420px] rounded-full bg-fuchsia-300/20 blur-[110px]"
-          animate={reduce ? undefined : { x: [0, 80, -60, 0], y: [0, -40, 30, 0] }}
-          transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
-        />
-
-        <div className="relative mx-auto max-w-[1120px] px-5 pb-10 pt-16 text-center sm:px-8 sm:pt-24">
-          <motion.a
-            href="#modules"
-            initial={reduce ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 rounded-full bg-neutral-100/80 px-3.5 py-1.5 text-[13px] font-medium text-neutral-700 backdrop-blur-sm transition-colors hover:bg-neutral-200"
+      <div className="overflow-hidden rounded-[20px] bg-white text-neutral-950">
+        <div className="mx-auto max-w-[1120px] px-5 pb-12 pt-14 sm:px-8 sm:pt-24">
+          <motion.h1
+            {...rise(0)}
+            className="max-w-[14ch] text-balance font-serif text-[clamp(2.75rem,7.5vw,5.75rem)] font-normal leading-[1.0] tracking-[-0.025em]"
           >
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-70 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-            </span>
-            Tasks, streaks and reminders, connected to your mail
-          </motion.a>
-          <h1 className="mx-auto mt-7 max-w-[15ch] text-balance font-tight text-[clamp(2.75rem,7.5vw,5.75rem)] font-bold leading-[0.98] tracking-[-0.045em]">
-            {words.map((w, i) => (
-              <motion.span
-                key={i}
-                className="inline-block"
-                initial={reduce ? false : { opacity: 0, y: "0.45em", filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.7, delay: 0.1 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {w}
-                {i < words.length - 1 ? " " : ""}
-              </motion.span>
-            ))}
-          </h1>
-          <motion.p
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.75 }}
-            className="mx-auto mt-6 max-w-[56ch] text-[17px] leading-[1.6] text-neutral-500 sm:text-[18px]"
-          >
-            EverythingVA brings Gmail, Outlook and iCloud together with your calendar, your to-dos and the bids you&apos;re chasing, and an AI
-            assistant that drafts, sorts and reminds without taking over.
+            Mail, calendar and tasks in <em>one calm place.</em>
+          </motion.h1>
+          <motion.p {...rise(0.08)} className="mt-6 max-w-[56ch] text-pretty text-[18px] leading-[1.55] text-neutral-600">
+            EverythingVA brings Gmail, Outlook and iCloud together with your calendar, your to-dos and the bids you&apos;re chasing. Its AI
+            assistant drafts, sorts and reminds, and asks before it acts.
           </motion.p>
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.9 }}
-            className="mt-9 flex flex-wrap items-center justify-center gap-3"
-          >
+          <motion.div {...rise(0.16)} className="mt-9 flex flex-wrap items-center gap-3">
             {actions}
           </motion.div>
-          <motion.ul
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.05 }}
-            className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] text-neutral-500"
-          >
-            {["Gmail, Outlook and iCloud", "AI asks before it acts", "Free to start"].map((t) => (
-              <li key={t} className="inline-flex items-center gap-1.5">
-                <Check className="size-3.5 text-emerald-600" />
-                {t}
-              </li>
-            ))}
-          </motion.ul>
+          <motion.p {...rise(0.2)} className="mt-6 text-[15px] text-neutral-600">
+            Free to start, no card needed.
+          </motion.p>
         </div>
-        <TiltIn>
+        <div className="mx-auto max-w-[1120px] px-3 pb-3 sm:px-8 sm:pb-8">
           <ProductWindow />
-        </TiltIn>
+        </div>
       </div>
     </section>
-  );
-}
-
-/** The window tilts back and scales up into place as it scrolls into view. */
-function TiltIn({ children }: { children: React.ReactNode }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [18, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [60, 0]);
-  return (
-    <div ref={ref} className="relative mx-auto max-w-[1120px] px-3 pb-3 sm:px-8 sm:pb-8" style={{ perspective: 1400 }}>
-      <motion.div style={reduce ? undefined : { rotateX, scale, y, transformOrigin: "center top" }}>{children}</motion.div>
-    </div>
   );
 }
 
@@ -179,13 +103,13 @@ function ProductWindow() {
   const inbox = demo.mail ? [NEW_MAIL, ...BASE_INBOX] : BASE_INBOX;
 
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-[22px] border border-neutral-200 bg-neutral-50 text-left shadow-[0_40px_80px_-30px_rgba(30,27,75,0.35)]" aria-label="EverythingVA app preview with sample data" role="img">
+    <div ref={ref} className="relative overflow-hidden rounded-[22px] border border-neutral-200 bg-neutral-50 text-left shadow-[0_12px_32px_-16px_rgba(0,0,0,0.25)]" aria-label="EverythingVA app preview with sample data" role="img">
       {/* Title bar */}
       <div className="flex items-center gap-2 border-b border-neutral-200 bg-white px-4 py-2.5">
         <span className="size-3 rounded-full bg-[#ff5f57]" />
         <span className="size-3 rounded-full bg-[#febc2e]" />
         <span className="size-3 rounded-full bg-[#28c840]" />
-        <div className="mx-auto flex w-full max-w-[340px] items-center gap-2 rounded-lg bg-neutral-100 px-3 py-1 text-[12px] text-neutral-400">
+        <div className="mx-auto flex w-full max-w-[340px] items-center gap-2 rounded-lg bg-neutral-100 px-3 py-1 text-[12px] text-neutral-500">
           <Search className="size-3.5" /> Search mail, tasks and events
         </div>
       </div>
@@ -205,7 +129,7 @@ function ProductWindow() {
               <Icon className="size-4" />
               <span className="flex-1">{label}</span>
               {n && (
-                <motion.span key={n} initial={reduce ? false : { scale: 1.6, color: "#4f46e5" }} animate={{ scale: 1, color: "#a3a3a3" }} className="text-[11px]">
+                <motion.span key={n} initial={reduce ? false : { color: "#0a0a0a" }} animate={{ color: "#737373" }} transition={{ duration: 0.4 }} className="text-[11px]">
                   {n}
                 </motion.span>
               )}
@@ -213,13 +137,7 @@ function ProductWindow() {
           ))}
           <div className="mt-4 rounded-xl bg-neutral-100 p-3">
             <p className="flex items-center gap-1 text-[12px] font-semibold">
-              <motion.span
-                animate={reduce ? undefined : { scale: [1, 1.25, 1], rotate: [0, -8, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                className="inline-flex"
-              >
-                <Flame className="size-3.5 text-orange-500" />
-              </motion.span>
+              <Flame className="size-3.5 text-orange-600" />
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span key={demo.streak} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -10, opacity: 0 }}>
                   {demo.streak}-day streak
@@ -235,8 +153,8 @@ function ProductWindow() {
 
         {/* Today */}
         <div className="p-5 sm:p-6">
-          <p className="text-[12px] font-medium text-neutral-400">Thursday</p>
-          <p className="font-tight text-[26px] font-bold tracking-[-0.035em]">Today</p>
+          <p className="text-[12px] font-medium text-neutral-500">Thursday</p>
+          <p className="font-serif text-[28px] font-medium tracking-[-0.01em]">Today</p>
           <div className="mt-3 grid grid-cols-7 gap-1">
             {DAYS.map((d, i) => (
               <button
@@ -284,9 +202,9 @@ function ProductWindow() {
                         </motion.span>
                       )}
                     </motion.span>
-                    <span className={cn("min-w-0 flex-1 truncate text-[13px] transition-colors", isDone && "text-neutral-400 line-through")}>{task.t}</span>
+                    <span className={cn("min-w-0 flex-1 truncate text-[13px] transition-colors", isDone && "text-neutral-500 line-through")}>{task.t}</span>
                     <span className={cn("hidden rounded-md px-1.5 py-0.5 text-[10px] font-semibold sm:inline", task.tone)}>{task.tag}</span>
-                    <span className="hidden w-16 text-right text-[11px] text-neutral-400 sm:inline">{task.time}</span>
+                    <span className="hidden w-16 text-right text-[11px] text-neutral-500 sm:inline">{task.time}</span>
                   </button>
                 </motion.li>
               );
@@ -297,7 +215,7 @@ function ProductWindow() {
         {/* Inbox */}
         <aside className="hidden border-l border-neutral-200 bg-white p-4 md:block">
           <p className="flex items-center justify-between text-[13px] font-semibold">
-            Inbox <span className="text-[11px] font-normal text-neutral-400">Sorted by AI</span>
+            Inbox <span className="text-[11px] font-normal text-neutral-500">Sorted by AI</span>
           </p>
           <ul>
             <AnimatePresence initial={false}>
@@ -321,7 +239,7 @@ function ProductWindow() {
             </AnimatePresence>
           </ul>
           <div className="mt-3 flex min-h-[52px] items-start gap-2 rounded-xl bg-neutral-950 p-3 text-[12px] text-white">
-            <Sparkles className="mt-0.5 size-3.5 shrink-0 text-violet-300" />
+            <PenLine className="mt-0.5 size-3.5 shrink-0 text-white/70" />
             <AnimatePresence mode="wait" initial={false}>
               {demo.draft === "typing" ? (
                 <motion.span key="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1 text-white/70">
@@ -332,19 +250,19 @@ function ProductWindow() {
                 </motion.span>
               ) : demo.draft === "ready" ? (
                 <motion.span key="ready" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  Draft ready for Dana. <span className="text-white/60">Review before sending.</span>
+                  Draft ready for Dana. <span className="text-white/70">Review before sending.</span>
                 </motion.span>
               ) : (
-                <motion.span key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-white/60">
+                <motion.span key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-white/70">
                   Ask anything about your mail…
                 </motion.span>
               )}
             </AnimatePresence>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-neutral-400">
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-neutral-500">
             <Bell className="size-3" /> Reminder at 1:15 PM
           </p>
-          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-neutral-400">
+          <p className="mt-1 flex items-center gap-1.5 text-[11px] text-neutral-500">
             <Mail className="size-3" /> 3 accounts connected
           </p>
         </aside>
@@ -358,14 +276,14 @@ function ProductWindow() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 300, damping: 24 }}
-            className="absolute right-4 top-14 z-10 flex w-[260px] items-start gap-2.5 rounded-2xl bg-white/95 p-3 shadow-xl ring-1 ring-neutral-200 backdrop-blur-sm"
+            className="absolute right-4 top-14 z-10 flex w-[260px] items-start gap-2.5 rounded-2xl bg-white p-3 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.3)] ring-1 ring-neutral-200"
           >
             <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-neutral-950 text-white">
               <Bell className="size-4" />
             </span>
             <span className="min-w-0 text-[12px]">
               <span className="block font-semibold">Prep: leadership session</span>
-              <span className="block text-neutral-500">Due in 15 min · 1:30 PM</span>
+              <span className="block text-neutral-500">Due at 1:30 PM, in 15 minutes</span>
             </span>
           </motion.div>
         )}
