@@ -17,9 +17,10 @@ import {
   GlassPopoverTrigger,
 } from "@/components/liquid-glass/glass-popover";
 
-/** The kit's select trigger is 48 px with 15 px text; in forms it matches the glass inputs (40 px, 16 px medium text). */
+/** The kit's select trigger is 48 px with 15 px text; in forms it matches the glass inputs (40 px, 16 px medium text).
+ * A long choice (an email address) ends in "…" instead of running out of the field; the chosen text is the element just before the arrow. */
 export const SELECT_IN_FORM =
-  "[&>button]:h-10! [&>button]:gap-2! [&>button]:pl-4! [&>button]:text-base!";
+  "[&>button]:h-10! [&>button]:gap-2! [&>button]:pl-4! [&>button]:text-base! [&>button>:has(+svg)]:min-w-0 [&>button>:has(+svg)]:truncate";
 
 /** UI SDK's select has no "empty" option; the empty string travels under this value. */
 const EMPTY = "__empty__";
