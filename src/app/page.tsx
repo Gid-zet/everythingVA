@@ -6,6 +6,8 @@ import { Check } from "lucide-react";
 import { LoginLink, RegisterLink } from "@kinde-oss/kinde-auth-nextjs/components";
 
 import { getKindeServerSession } from "@/lib/kinde";
+import { FestiveToggle } from "@/components/festive-toggle";
+import { FestiveLights, SantaHat } from "@/components/festive-decor";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { FramedHero } from "@/components/landing/framed-hero";
 import { ModulesBento } from "@/components/landing/modules-bento";
@@ -77,7 +79,7 @@ const CardText = ({ children }: { children: React.ReactNode }) => (
 // Colours for the Liquid Glass call-to-action buttons (size and shape come from the kit).
 const glassPrimary = "bg-white px-5 text-[14px] text-black";
 const glassSecondary = "px-5 text-[14px] text-white/90";
-const glassCanvasPrimary = "bg-neutral-950 px-6 text-[15px] text-white";
+const glassCanvasPrimary = "festive-cta bg-neutral-950 px-6 text-[15px] text-white";
 const glassCanvasSecondary = "bg-neutral-100 px-6 text-[15px] text-neutral-800";
 
 const LandingPage = async () => {
@@ -123,7 +125,10 @@ const LandingPage = async () => {
       <header className="sticky top-0 z-40 bg-black">
         <nav className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
           <Link href="/" className="flex h-11 items-center gap-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50" aria-label="EverythingVA home">
-            <Image src="/logo.png" alt="" width={24} height={24} className="rounded-md invert" />
+            <span className="relative">
+              <Image src="/logo.png" alt="" width={24} height={24} className="rounded-md invert" />
+              <SantaHat className="-left-2 -top-3 w-6 -rotate-12" />
+            </span>
             <span className="text-[16px] font-bold text-white">EverythingVA</span>
           </Link>
           <div className="hidden items-center gap-6 text-[15px] text-white/70 md:flex">
@@ -152,6 +157,7 @@ const LandingPage = async () => {
             )}
           </div>
         </nav>
+        <FestiveLights className="absolute inset-x-0 top-full" />
       </header>
 
       <main>
@@ -345,7 +351,8 @@ const LandingPage = async () => {
             <Image src="/logo.png" alt="" width={20} height={20} className="rounded-md invert" />
             <span className="font-bold text-white">EverythingVA</span>
           </div>
-          <div className="flex gap-6 sm:ml-auto">
+          <div className="flex flex-wrap gap-x-6 sm:ml-auto">
+            <FestiveToggle withLabel className="transition-colors duration-150 hover:text-white" />
             <Link href="/privacy" className="inline-flex h-11 min-w-11 items-center justify-center transition-colors duration-150 hover:text-white">Privacy</Link>
             <Link href="/terms-of-service" className="inline-flex h-11 min-w-11 items-center justify-center transition-colors duration-150 hover:text-white">Terms</Link>
           </div>

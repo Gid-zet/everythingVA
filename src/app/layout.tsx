@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import { type Metadata } from "next";
 
 import { Providers } from "@/components/providers";
+import { FESTIVE_SCRIPT } from "@/lib/season";
 
 /** Display face for big, tightly tracked headings (`font-tight`). */
 // Bundled from @fontsource (not fetched from Google at build time, which can fail on CI).
@@ -30,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${GeistSans.variable} ${tight.variable}`} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: FESTIVE_SCRIPT }} />
         <Providers>{children}</Providers>
       </body>
     </html>

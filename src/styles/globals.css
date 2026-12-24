@@ -441,3 +441,102 @@
     cursor: pointer;
   }
 }
+
+/* ── Christmas look ───────────────────────────────────────────────────────
+   On while <html> has the class `xmas`: December 1 to January 6, unless the
+   person turned it off (src/lib/season.ts, src/components/festive*.tsx).
+   Pine is the accent. Cranberry is kept to decoration, Compose and the homepage
+   call to action, so ordinary buttons are never mistaken for "delete" (red).
+   Contrast, calculated: white on pine 7.1:1, white on cranberry 6.9:1. */
+.xmas {
+  --background: 150 30% 99%;
+  --primary: 158 60% 17%;
+  --secondary: 150 18% 95%;
+  --muted: 150 18% 95%;
+  --muted-foreground: 160 6% 40%;
+  --accent: 150 22% 93%;
+  --border: 150 14% 89%;
+  --input: 150 12% 86%;
+  --ring: 158 64% 24%;
+  --brand: 158 64% 24%;
+  --brand-soft: 150 40% 94%;
+  --sidebar: 150 32% 96.5%;
+  --chart-1: 158 64% 24%;
+  --cranberry: 350 72% 40%;
+}
+.xmas.dark {
+  --background: 160 18% 6%;
+  --card: 160 16% 8%;
+  --popover: 160 16% 9%;
+  --primary: 150 20% 95%;
+  --primary-foreground: 160 45% 7%;
+  --secondary: 158 14% 13%;
+  --muted: 158 14% 13%;
+  --muted-foreground: 150 8% 64%;
+  --accent: 158 14% 14%;
+  --border: 158 14% 16%;
+  --input: 158 14% 18%;
+  --ring: 152 45% 58%;
+  --brand: 152 45% 58%;
+  --brand-foreground: 160 45% 7%;
+  --brand-soft: 156 35% 14%;
+  --sidebar: 160 22% 7.5%;
+  --chart-1: 152 45% 58%;
+}
+.xmas .dark.landing {
+  --background: 160 45% 5%;
+  --card: 160 34% 8%;
+  --popover: 160 34% 9%;
+  --muted: 160 22% 13%;
+  --muted-foreground: 150 8% 68%;
+  --accent: 160 22% 14%;
+  --border: 160 20% 16%;
+  --input: 160 20% 18%;
+  background: hsl(var(--background));
+}
+.xmas .landing > header { background: hsl(160 45% 5%); }
+.xmas .landing h1 em { color: hsl(var(--cranberry)); }
+.xmas .festive-cta { background-color: hsl(var(--cranberry)) !important; color: #fff !important; }
+
+.festive-lights, .festive-hat, .festive-snow { display: none; pointer-events: none; }
+.xmas .festive-lights {
+  display: block;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 2Q15 10 30 2Q45 10 60 2Q75 10 90 2Q105 10 120 2' fill='none' stroke='%232c6b4f' stroke-width='1.2'/%3E%3Crect x='13.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='15' cy='11.5' rx='2.7' ry='3.8' fill='%23c8223c'/%3E%3Crect x='43.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='45' cy='11.5' rx='2.7' ry='3.8' fill='%23e0a526'/%3E%3Crect x='73.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='75' cy='11.5' rx='2.7' ry='3.8' fill='%232f8f5b'/%3E%3Crect x='103.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='105' cy='11.5' rx='2.7' ry='3.8' fill='%233d86c6'/%3E%3C/svg%3E") repeat-x;
+}
+.festive-lights > i {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Ccircle cx='15' cy='11.5' r='7' fill='%23c8223c' opacity='.28'/%3E%3Crect x='13.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='15' cy='11.5' rx='2.7' ry='3.8' fill='%23c8223c'/%3E%3Ccircle cx='75' cy='11.5' r='7' fill='%232f8f5b' opacity='.28'/%3E%3Crect x='73.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='75' cy='11.5' rx='2.7' ry='3.8' fill='%232f8f5b'/%3E%3C/svg%3E") repeat-x;
+  animation: festive-glow 3.2s ease-in-out infinite alternate;
+}
+.festive-lights > i + i { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Ccircle cx='45' cy='11.5' r='7' fill='%23e0a526' opacity='.28'/%3E%3Crect x='43.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='45' cy='11.5' rx='2.7' ry='3.8' fill='%23e0a526'/%3E%3Ccircle cx='105' cy='11.5' r='7' fill='%233d86c6' opacity='.28'/%3E%3Crect x='103.7' y='5.6' width='2.6' height='2.6' fill='%232c6b4f'/%3E%3Cellipse cx='105' cy='11.5' rx='2.7' ry='3.8' fill='%233d86c6'/%3E%3C/svg%3E"); animation-delay: -3.2s; }
+/* Half size in the app: it hangs in the 8 px above the toolbars, clear of their buttons. */
+.xmas .festive-lights-app { position: fixed; inset: 0 0 auto; z-index: 30; height: 10px; background-size: 60px 10px; }
+.festive-lights-app > i { background-size: 60px 10px; }
+.xmas:has(.landing) .festive-lights-app { display: none; }
+@keyframes festive-glow { from { opacity: 0.1; } to { opacity: 1; } }
+.xmas .festive-hat { display: block; position: absolute; }
+.xmas .festive-snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  color: rgb(120 175 210 / 0.55);
+}
+.xmas.dark .festive-snow, .xmas:has(.landing) .festive-snow { color: rgb(160 205 232 / 0.65); }
+
+/* Page banners: pine into cranberry, with snow along the top edge. */
+.xmas .page-banner { background: linear-gradient(115deg, #0b3a29 0%, #14573d 48%, #8a1a30 100%) !important; }
+.xmas .page-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 20px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='20' viewBox='0 0 120 20'%3E%3Cpath d='M0 0H120V7C113 13 106 13 100 8C94 15 82 16 76 9C70 13 62 12 58 8C51 17 38 17 32 9C25 14 16 13 12 8C8 12 3 11 0 7Z' fill='%23fff'/%3E%3C/svg%3E") repeat-x;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .festive-lights > i { animation: none; opacity: 0.6; } }
+@media print { .xmas .festive-lights, .xmas .festive-snow, .xmas .festive-hat { display: none; } }
