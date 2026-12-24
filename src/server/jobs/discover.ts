@@ -1,16 +1,17 @@
 import "server-only";
-import type { PrismaClient } from "@prisma/client";
+import type { JobProfile, PrismaClient } from "@prisma/client";
 import { isAiConfigured } from "@/server/ai/provider";
 import { searchProvider, searchWeb } from "@/server/leads/web-search";
 import { safeFetch } from "@/server/leads/crawler";
 import { sendPush } from "@/server/tasks/notifications";
-import { fromAdzuna, fromRemotive, fromUsajobs, isPostingUrl, normalizeJobUrl, titleRelevance, type Found } from "@/lib/jobs/sources";
+import { fromAdzuna, fromRemotive, fromUsajobs, isPostingUrl, normalizeJobUrl, searchRoles, skillFit, titleRelevance, type Found } from "@/lib/jobs/sources";
 import { postingFromApi } from "./fetch-posting";
-import { scoreMatch } from "./ai";
+import { fromAlertEmails, fromSocialPosts } from "./social";
+import { readCvForSearch, scoreMatch } from "./ai";
 
 /**
- * Job discovery: finds openings for your target roles and locations, scores
- * the most relevant against your CV, and parks them in "Discover" until you
+ * Job discovery: finds openings for your target roles and the roles your CV
+ * fits, in your locations, ranks them by title and CV skills, scores the most relevant against your CV, and parks them in "Discover" until you
  * save or dismiss them. Nothing is applied to.
  *
  * Sources
@@ -18,16 +19,20 @@ import { scoreMatch } from "./ai";
  *   key (Tavily / Serper / Brave), read through their public APIs.
  * - Remotive (remote jobs): no key; at most 2 calls per run and only in the
  *   daily run, per Remotive's terms (≤4/day, credit Remotive, link back).
+ * - Job-alert emails (LinkedIn, Indeed…) in the connected mailbox, and public
+ *   hiring posts found by web search; see social.ts.
  * - Adzuna: ADZUNA_APP_ID + ADZUNA_APP_KEY (ADZUNA_COUNTRY, default "us").
  * - USAJOBS: USAJOBS_API_KEY + USAJOBS_EMAIL (the email you registered with).
  */
 
 const BOARD_SITES = ["boards.greenhouse.io", "job-boards.greenhouse.io", "jobs.lever.co", "jobs.ashbyhq.com"];
 const MAX_NEW = 25;
+const MAX_FROM_ALERTS = 75;
 const MAX_SCORED = 6;
 
 export const discoverySources = () => ({
   boards: !!searchProvider(),
+  posts: !!searchProvider() && isAiConfigured(),
   remotive: true,
   adzuna: !!(process.env.ADZUNA_APP_ID && process.env.ADZUNA_APP_KEY),
   usajobs: !!(process.env.USAJOBS_API_KEY && process.env.USAJOBS_EMAIL),
@@ -40,7 +45,7 @@ async function getJson(url: string, headers: Record<string, string> = {}) {
 }
 
 async function fromBoards(roles: string[], place: string): Promise<Found[]> {
-  const hits = (await Promise.all(roles.slice(0, 2).map((r) => searchWeb(`"${r}" ${place}`.trim(), 10, BOARD_SITES).catch(() => [])))).flat();
+  const hits = (await Promise.all(roles.slice(0, 3).map((r) => searchWeb(`"${r}" ${place}`.trim(), 10, BOARD_SITES).catch(() => [])))).flat();
   const urls = [...new Set(hits.map((h) => normalizeJobUrl(h.url)).filter(isPostingUrl))].slice(0, 8);
   const out = await Promise.all(
     urls.map(async (url): Promise<Found | null> => {
@@ -53,26 +58,50 @@ async function fromBoards(roles: string[], place: string): Promise<Found[]> {
   return out.filter((x): x is Found => !!x);
 }
 
+const noTerms = { roles: [] as string[], skills: [] as string[] };
+
+/** Roles and skills from the CV. Read by AI once per CV, then kept until the text changes. */
+async function cvTerms(db: PrismaClient, p: JobProfile) {
+  if (p.cvReadAt) return { roles: p.cvRoles, skills: p.cvSkills };
+  if (!isAiConfigured() || p.resumeText.trim().length < 200) return noTerms;
+  const t = await readCvForSearch(p.resumeText);
+  // Skip the write if the CV was replaced while we were reading it.
+  await db.jobProfile.updateMany({ where: { userId: p.userId, resumeText: p.resumeText }, data: { cvRoles: t.roles, cvSkills: t.skills, cvReadAt: new Date() } });
+  return t;
+}
+
 export type RunResult = { found: number; added: number; scored: number; errors: string[]; skipped?: string };
 
 export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { scheduled: boolean; remotive: { left: number }; deadline: number }): Promise<RunResult> {
   const profile = await db.jobProfile.findUnique({ where: { userId } });
-  if (!profile?.targetRoles.length) return { found: 0, added: 0, scored: 0, errors: [], skipped: "Add your target roles first (My CV)." };
-  const roles = profile.targetRoles.slice(0, 3);
+  const none = { found: 0, added: 0, scored: 0, errors: [] };
+  if (!profile) return { ...none, skipped: "Add your CV or target roles first (My CV)." };
+  const errors: string[] = [];
+  const cv = profile.discoverFromCv ? await cvTerms(db, profile).catch((e: Error) => (errors.push(`CV: ${e.message}`.slice(0, 120)), noTerms)) : noTerms;
+  const wanted = [...profile.targetRoles, ...cv.roles];
+  const roles = searchRoles(profile.targetRoles, cv.roles);
+  if (!roles.length) {
+    // Count it as today's check, so profiles with nothing to search don't hold up the daily queue.
+    if (opts.scheduled) await db.jobProfile.update({ where: { userId }, data: { lastDiscoveredAt: new Date() } });
+    return { ...none, errors, skipped: errors.length ? "Couldn't read your CV just now. Try again, or add target roles in My CV." : "Add your CV or target roles first (My CV)." };
+  }
   const place = profile.remoteOnly ? "remote" : (profile.locations[0] ?? "");
   const remoteFriendly = profile.remoteOnly || !profile.locations.length || profile.locations.some((l) => /remote|anywhere/i.test(l));
   const src = discoverySources();
-  const errors: string[] = [];
   const tasks: Promise<Found[]>[] = [];
 
   if (src.boards) tasks.push(fromBoards(roles, place));
+  if (src.posts && profile.discoverFromPosts) tasks.push(fromSocialPosts(roles, place));
+  const alertsTask = profile.discoverFromAlerts
+    ? fromAlertEmails(db, profile).catch((e: Error) => ({ jobs: [] as Found[], read: [] as string[], errors: [`Alerts: ${e.message}`.slice(0, 120)] }))
+    : Promise.resolve({ jobs: [] as Found[], read: [] as string[], errors: [] as string[] });
   if (opts.scheduled && remoteFriendly && opts.remotive.left > 0) {
     opts.remotive.left--;
     tasks.push(getJson(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(roles[0]!)}&limit=40`).then((j) => fromRemotive(j as Parameters<typeof fromRemotive>[0])));
   }
   if (src.adzuna) {
     const country = (process.env.ADZUNA_COUNTRY ?? "us").toLowerCase();
-    for (const r of roles.slice(0, 2)) {
+    for (const r of roles.slice(0, 3)) {
       const qs = new URLSearchParams({ app_id: process.env.ADZUNA_APP_ID!, app_key: process.env.ADZUNA_APP_KEY!, what: profile.remoteOnly ? `${r} remote` : r, results_per_page: "20", max_days_old: "14", "content-type": "application/json" });
       if (!profile.remoteOnly && profile.locations[0]) qs.set("where", profile.locations[0]);
       tasks.push(getJson(`https://api.adzuna.com/v1/api/jobs/${encodeURIComponent(country)}/search/1?${qs}`).then((j) => fromAdzuna(j as Parameters<typeof fromAdzuna>[0])));
@@ -87,8 +116,10 @@ export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { 
     );
   }
 
-  const settled = await Promise.allSettled(tasks);
-  const found = settled.flatMap((s) => (s.status === "fulfilled" ? s.value : (errors.push(String((s.reason as Error)?.message ?? s.reason).slice(0, 120)), [])));
+  const [settled, alerts] = await Promise.all([Promise.allSettled(tasks), alertsTask]);
+  errors.push(...alerts.errors);
+  const alertUrls = new Set(alerts.jobs.map((j) => normalizeJobUrl(j.url)));
+  const found = alerts.jobs.concat(settled.flatMap((s) => (s.status === "fulfilled" ? s.value : (errors.push(String((s.reason as Error)?.message ?? s.reason).slice(0, 120)), []))));
 
   // Keep fresh, relevant, new ones.
   const monthAgo = Date.now() - 30 * 86400_000;
@@ -97,18 +128,18 @@ export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { 
     db.jobApplication.findMany({ where: { userId, url: { not: null } }, select: { url: true } }),
   ]);
   const seen = new Set([...known.map((k) => k.url), ...applied.map((a) => normalizeJobUrl(a.url!))]);
-  const fresh = found
-    .map((f) => ({ ...f, url: normalizeJobUrl(f.url), rel: titleRelevance(f.title, profile.targetRoles) }))
-    .filter((f) => f.url.startsWith("http") && f.title && f.rel >= 0.34)
+  const ranked = found
+    .map((f) => ({ ...f, url: normalizeJobUrl(f.url), rel: titleRelevance(f.title, wanted), fit: skillFit(`${f.title}\n${f.description ?? ""}`, cv.skills) }))
+    .filter((f) => f.url.startsWith("http") && f.title && (alertUrls.has(f.url) || f.rel >= 0.34)) // you chose the alerts, so those all count
     .filter((f) => !f.postedAt || f.postedAt.getTime() >= monthAgo)
     .filter((f) => !f.closesAt || f.closesAt.getTime() > Date.now())
     .filter((f) => !profile.remoteOnly || f.workMode === "Remote" || /remote/i.test(f.location ?? ""))
     .filter((f) => (seen.has(f.url) ? false : (seen.add(f.url), true)))
-    .sort((a, b) => b.rel - a.rel || (b.postedAt?.getTime() ?? 0) - (a.postedAt?.getTime() ?? 0))
-    .slice(0, MAX_NEW);
+    .sort((a, b) => b.rel + b.fit - (a.rel + a.fit) || (b.postedAt?.getTime() ?? 0) - (a.postedAt?.getTime() ?? 0));
+  const fresh = [...ranked.filter((f) => !alertUrls.has(f.url)).slice(0, MAX_NEW), ...ranked.filter((f) => alertUrls.has(f.url)).slice(0, MAX_FROM_ALERTS)];
 
   const { count: added } = await db.jobDiscovery.createMany({
-    data: fresh.map(({ rel: _r, ...f }) => ({
+    data: fresh.map(({ rel: _r, fit: _f, ...f }) => ({
       userId,
       url: f.url.slice(0, 1000),
       source: f.source.slice(0, 60),
@@ -125,9 +156,11 @@ export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { 
   });
 
   // Score the most relevant new ones against the CV while time allows.
+  // Alerts and post previews are too short to judge a fit from.
+  const scorable = fresh.filter((f) => (f.description?.length ?? 0) >= 150 && !f.source.endsWith(" post"));
   let scored = 0;
-  if (isAiConfigured() && profile.resumeText.trim().length >= 200 && fresh.length) {
-    const rows = await db.jobDiscovery.findMany({ where: { userId, url: { in: fresh.slice(0, MAX_SCORED).map((f) => f.url) }, matchScore: null }, select: { id: true, title: true, company: true, location: true, description: true } });
+  if (isAiConfigured() && profile.resumeText.trim().length >= 200 && scorable.length) {
+    const rows = await db.jobDiscovery.findMany({ where: { userId, url: { in: scorable.slice(0, MAX_SCORED).map((f) => f.url) }, matchScore: null }, select: { id: true, title: true, company: true, location: true, description: true } });
     await Promise.all(
       rows
         .filter((r) => (r.description?.length ?? 0) >= 150)
@@ -143,7 +176,7 @@ export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { 
         }),
     );
   }
-  await db.jobProfile.update({ where: { userId }, data: { lastDiscoveredAt: new Date() } });
+  await db.jobProfile.update({ where: { userId }, data: { lastDiscoveredAt: new Date(), ...(alerts.read.length ? { alertEmailsRead: [...alerts.read, ...profile.alertEmailsRead].slice(0, 200) } : {}) } });
   return { found: found.length, added, scored, errors };
 }
 
@@ -151,7 +184,13 @@ export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { 
 export async function discoverForAll(db: PrismaClient, deadline: number) {
   const dueBefore = new Date(Date.now() - 20 * 3600_000);
   const profiles = await db.jobProfile.findMany({
-    where: { discoverEnabled: true, targetRoles: { isEmpty: false }, OR: [{ lastDiscoveredAt: null }, { lastDiscoveredAt: { lt: dueBefore } }] },
+    where: { 
+      discoverEnabled: true,
+      AND: [
+        { OR: [{ targetRoles: { isEmpty: false } }, { discoverFromCv: true, resumeText: { not: "" } }] },
+        { OR: [{ lastDiscoveredAt: null }, { lastDiscoveredAt: { lt: dueBefore } }] },
+      ],
+    },
     orderBy: { lastDiscoveredAt: { sort: "asc", nulls: "first" } },
     take: 20,
     select: { userId: true },

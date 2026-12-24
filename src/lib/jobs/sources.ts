@@ -3,6 +3,7 @@
  * tested). Network calls live in src/server/jobs/discover.ts.
  */
 import { htmlToText } from "../leads/web";
+import { verifyKeywords } from "./posting";
 
 export type Found = {
   url: string;
@@ -48,6 +49,29 @@ export function titleRelevance(title: string, roles: string[]) {
     best = Math.max(best, hit);
   }
   return best;
+}
+
+/**
+ * Roles to search for: the ones you typed and the ones read from your CV,
+ * taking turns, so your first choice leads and the CV always gets a look-in.
+ */
+export function searchRoles(typed: string[], fromCv: string[], max = 4) {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; i < Math.max(typed.length, fromCv.length); i++)
+    for (const r of [typed[i], fromCv[i]]) {
+      const key = r ? words(r).join(" ") || r.trim().toLowerCase() : "";
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(r!.trim());
+    }
+  return out.slice(0, max);
+}
+
+/** 0–1: how many of your CV's skills a posting mentions (five or more is a full score). */
+export function skillFit(posting: string, skills: string[]) {
+  if (!skills.length) return 0;
+  return Math.min(1, verifyKeywords(posting, skills).matched.length / Math.min(5, skills.length));
 }
 
 const date = (v: unknown) => {

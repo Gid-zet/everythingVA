@@ -1269,6 +1269,17 @@ model JobProfile {
   discoverDay      String?
   discoverRuns     Int       @default(0)
   lastDiscoveredAt DateTime?
+  /// Also search for roles that fit the CV, not just targetRoles
+  discoverFromCv   Boolean   @default(true)
+  /// Read from the CV by AI; cleared when the CV text changes (cvReadAt null = not read yet)
+  cvRoles          String[]  @default([])
+  cvSkills         String[]  @default([])
+  cvReadAt         DateTime?
+  /// Also use job-alert emails in the mailbox, and public hiring posts found by web search
+  discoverFromAlerts Boolean @default(true)
+  discoverFromPosts  Boolean @default(true)
+  /// Alert emails already turned into jobs (recent ids only)
+  alertEmailsRead  String[]  @default([])
   updatedAt        DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
