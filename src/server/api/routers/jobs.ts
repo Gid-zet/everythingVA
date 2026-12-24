@@ -6,6 +6,7 @@ import { isAiConfigured } from "@/server/ai/provider";
 import { fetchPosting } from "@/server/jobs/fetch-posting";
 import { scoreMatch, writeDocument } from "@/server/jobs/ai";
 import { scanInbox } from "@/server/jobs/inbox";
+import { canadianProvinces } from "@/lib/jobs/jobbank";
 import { boardOf } from "@/lib/jobs/posting";
 import { discoverySources, runJobDiscovery } from "@/server/jobs/discover";
 
@@ -116,7 +117,7 @@ export const jobsRouter = createTRPCRouter({
           }
         : null,
       discoveries,
-      sources: { ...discoverySources(), alerts: !!mailbox && isAiConfigured() },
+      sources: { ...discoverySources(), alerts: !!mailbox && isAiConfigured(), jobbank: !!profile && !profile.remoteOnly && canadianProvinces(profile.locations) !== null },
       aiConfigured: isAiConfigured(),
     };
   }),

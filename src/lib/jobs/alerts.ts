@@ -14,6 +14,7 @@ const SITES: { root: string; name: string }[] = [
   { root: "ziprecruiter.com", name: "ZipRecruiter" },
   { root: "jobberman.com", name: "Jobberman" },
   { root: "jobberman.com.gh", name: "Jobberman" },
+  { root: "jobbank.gc.ca", name: "Job Bank Canada" },
   { root: "monster.com", name: "Monster" },
   { root: "reed.co.uk", name: "Reed" },
   { root: "totaljobs.com", name: "Totaljobs" },
@@ -51,6 +52,10 @@ export function alertJobUrl(href: string, site: string): string | null {
   if (site === "LinkedIn") {
     const id = u.pathname.match(/^\/(?:comm\/)?jobs\/view\/(?:[^/]*-)?(\d{6,})\/?$/)?.[1];
     return id ? `https://www.linkedin.com/jobs/view/${id}` : null;
+  }
+  if (site === "Job Bank Canada") {
+    const id = u.pathname.match(/\/jobposting\/(\d+)/)?.[1];
+    return id ? `https://www.jobbank.gc.ca/jobsearch/jobposting/${id}` : null;
   }
   const jk = site === "Indeed" ? u.searchParams.get("jk") : null;
   if (jk && /^[0-9a-f]{8,32}$/i.test(jk)) return `https://${under(u.hostname, "indeed.com") && !/^(cts|click|engage)\./.test(u.hostname) ? u.hostname : "www.indeed.com"}/viewjob?jk=${jk}`;

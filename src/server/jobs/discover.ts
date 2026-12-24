@@ -5,6 +5,7 @@ import { searchProvider, searchWeb } from "@/server/leads/web-search";
 import { safeFetch } from "@/server/leads/crawler";
 import { sendPush } from "@/server/tasks/notifications";
 import { fromAdzuna, fromRemotive, fromUsajobs, isPostingUrl, normalizeJobUrl, searchRoles, skillFit, titleRelevance, type Found } from "@/lib/jobs/sources";
+import { canadianProvinces, fromJobBank, jobBankFeedUrl, type Lmia } from "@/lib/jobs/jobbank";
 import { postingFromApi } from "./fetch-posting";
 import { fromAlertEmails, fromSocialPosts } from "./social";
 import { readCvForSearch, scoreMatch } from "./ai";
@@ -21,6 +22,8 @@ import { readCvForSearch, scoreMatch } from "./ai";
  *   daily run, per Remotive's terms (≤4/day, credit Remotive, link back).
  * - Job-alert emails (LinkedIn, Indeed…) in the connected mailbox, and public
  *   hiring posts found by web search; see social.ts.
+ * - Job Bank (Government of Canada): its RSS feed, no key, LMIA jobs only; only when one of your
+ *   locations is in Canada. Requests are 5 s apart, as its robots.txt asks.
  * - Adzuna: ADZUNA_APP_ID + ADZUNA_APP_KEY (ADZUNA_COUNTRY, default "us").
  * - USAJOBS: USAJOBS_API_KEY + USAJOBS_EMAIL (the email you registered with).
  */
@@ -42,6 +45,18 @@ async function getJson(url: string, headers: Record<string, string> = {}) {
   const res = await fetch(url, { headers: { Accept: "application/json", ...headers }, signal: AbortSignal.timeout(12_000), cache: "no-store" });
   if (!res.ok) throw new Error(`${new URL(url).hostname} ${res.status}`);
   return res.json() as Promise<unknown>;
+}
+
+let jobBankFree = 0;
+/** One Job Bank feed request every 5 seconds; gives up rather than queue for long. */
+async function jobBankFeed(lmia: Lmia, provinces: string[]): Promise<Found[]> {
+  const wait = Math.max(0, jobBankFree - Date.now());
+  if (wait > 11_000) throw new Error("Job Bank is busy");
+  jobBankFree = Date.now() + wait + 5_000;
+  if (wait) await new Promise((r) => setTimeout(r, wait));
+  const res = await fetch(jobBankFeedUrl(lmia, provinces), { headers: { Accept: "application/atom+xml" }, signal: AbortSignal.timeout(12_000), cache: "no-store" });
+  if (!res.ok) throw new Error(`jobbank.gc.ca ${res.status}`);
+  return fromJobBank(await res.text(), lmia);
 }
 
 async function fromBoards(roles: string[], place: string): Promise<Found[]> {
@@ -99,6 +114,9 @@ export async function runJobDiscovery(db: PrismaClient, userId: string, opts: { 
     opts.remotive.left--;
     tasks.push(getJson(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(roles[0]!)}&limit=40`).then((j) => fromRemotive(j as Parameters<typeof fromRemotive>[0])));
   }
+  // The feed doesn't say which jobs are remote, so it's skipped for "remote only".
+  const provinces = profile.remoteOnly ? null : canadianProvinces(profile.locations);
+  if (provinces) tasks.push(jobBankFeed("approved", provinces), jobBankFeed("requested", provinces));
   if (src.adzuna) {
     const country = (process.env.ADZUNA_COUNTRY ?? "us").toLowerCase();
     for (const r of roles.slice(0, 3)) {
