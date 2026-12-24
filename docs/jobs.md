@@ -18,16 +18,18 @@ Track your own job applications from saved to offer. Modelled on the best tools 
 - **Follow up**: applications with no movement 7+ days after applying are flagged; "Add to Tasks" creates a task in the *Job search* project.
 
 ## Discover (automatic job search)
-Set **target roles** and **locations** in My CV. Every day Discover searches, keeps openings whose title fits your roles, scores the best few against your CV, and notifies you about strong matches. Found jobs wait in **Discover** until you **Save** them to the pipeline or dismiss them. Nothing is ever applied to automatically. You can also run it by hand three times a day.
+Upload your CV, or set **target roles** and **locations**, in My CV. AI reads the CV once (again when it changes) for up to four fitting job titles and your key skills. Every day Discover searches for your roles and the CV's, keeps openings whose title fits, ranks them by title and skills, scores the best few against your CV, and notifies you about strong matches. Found jobs wait in **Discover** until you **Save** them to the pipeline or dismiss them. Nothing is ever applied to automatically. You can also run it by hand three times a day.
 
 | Source | What it needs |
 | --- | --- |
 | Company job boards (Greenhouse, Lever, Ashby), found by web search and read via their public APIs | `TAVILY_API_KEY` (or Serper / Brave) |
+| Job-alert emails (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Jobberman, Monster, Reed, Totaljobs) | A mailbox connected in Mail, AI, and alerts switched on at those sites. Up to 5 emails a run, from the last 14 days. |
+| Public hiring posts on LinkedIn, X and Instagram from the past month | A web search key and AI. Only what the search engine shows; coverage is patchy. |
 | Remotive (remote jobs) | Nothing. Daily run only, at most 2 calls a run, per Remotive's terms (about 4 calls a day, credit and link back to Remotive). |
 | Adzuna | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, optional `ADZUNA_COUNTRY` (default `us`) |
 | USAJOBS | `USAJOBS_API_KEY` and `USAJOBS_EMAIL` (the email you registered with) |
 
-LinkedIn and Indeed are never searched or scraped (their terms forbid it). The daily run rides on the reminders cron (`/api/cron/reminders`); each user is searched at most once every 20 hours. Unsaved finds are deleted after 45 days.
+We never sign in to, or fetch pages from, LinkedIn, Indeed, X or Instagram (their terms forbid automated reading). Alerts come from your own mailbox and posts from search results; both link to the original. Each source can be switched off in Discover → Settings. Alert jobs and posts have no full description, so they aren't scored until you save them and paste one. The daily run rides on the reminders cron (`/api/cron/reminders`); each user is searched at most once every 20 hours. Unsaved finds are deleted after 45 days.
 
 ## Data
-Tables `JobProfile`, `JobApplication`, `JobDocument`, `JobActivity` (migrations `20261125000000_jobs`, `20261126000000_job_discovery` adds `JobDiscovery`). Router: `src/server/api/routers/jobs.ts`.
+Tables `JobProfile`, `JobApplication`, `JobDocument`, `JobActivity` (migrations `20261125000000_jobs`, `20261126000000_job_discovery` adds `JobDiscovery`, `20261224000000_jobs_search_from_cv` adds the CV, alert and post settings). Router: `src/server/api/routers/jobs.ts`.

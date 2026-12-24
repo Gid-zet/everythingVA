@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ashbyParts, fromAdzuna, fromAshby, fromRemotive, fromUsajobs, isPostingUrl, normalizeJobUrl, titleRelevance } from "../sources";
+import { ashbyParts, fromAdzuna, fromAshby, fromRemotive, fromUsajobs, isPostingUrl, normalizeJobUrl, searchRoles, skillFit, titleRelevance } from "../sources";
 
 describe("discovery helpers", () => {
   it("normalises job URLs", () => {
@@ -11,6 +11,17 @@ describe("discovery helpers", () => {
     expect(titleRelevance("Software Engineer", ["HR Business Partner", "People Operations"])).toBe(0);
     expect(titleRelevance("People Operations Lead", ["HR Business Partner", "People Operations Manager"])).toBeCloseTo(2 / 3);
     expect(titleRelevance("Anything", [])).toBe(0.5);
+  });
+  it("mixes typed roles with roles from the CV", () => {
+    expect(searchRoles(["HR Manager", "Recruiter"], ["People Partner", "hr manager", "HR Analyst"])).toEqual(["HR Manager", "People Partner", "Recruiter", "HR Analyst"]);
+    expect(searchRoles([], ["People Partner"])).toEqual(["People Partner"]);
+    expect(searchRoles(["A1", "B1", "C1"], [])).toEqual(["A1", "B1", "C1"]);
+    expect(searchRoles([], [])).toEqual([]);
+  });
+  it("ranks postings by the CV skills they mention", () => {
+    expect(skillFit("We use Workday and Excel daily.", ["Workday", "Excel", "Payroll", "SAP"])).toBe(0.5);
+    expect(skillFit("Javascript role", ["Java"])).toBe(0);
+    expect(skillFit("Anything", [])).toBe(0);
   });
   it("recognises readable posting URLs", () => {
     expect(isPostingUrl("https://job-boards.greenhouse.io/acme/jobs/4567")).toBe(true);

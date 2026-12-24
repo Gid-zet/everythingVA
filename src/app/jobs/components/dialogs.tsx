@@ -200,7 +200,7 @@ export function CvDialog({ store, open, onClose }: { store: JobsStore; open: boo
   const words = text.split(/\s+/).filter(Boolean).length;
 
   return (
-    <Shell open={open} onClose={onClose} wide title="My CV" desc="Your master CV. AI only uses facts from here when scoring and tailoring.">
+    <Shell open={open} onClose={onClose} wide title="My CV" desc="Your master CV. Discover searches for jobs that fit it, and AI only uses facts from here when scoring and tailoring.">
       <div className="flex flex-wrap items-center gap-2">
         <label className={cn(ghost, "cursor-pointer")}>
           {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />} Upload PDF or Word
@@ -212,7 +212,7 @@ export function CvDialog({ store, open, onClose }: { store: JobsStore; open: boo
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={12} maxLength={60_000} placeholder="Or paste your CV here" className={cn(field, "font-mono text-[12px] leading-relaxed")} />
       <div className="grid gap-3 sm:grid-cols-3">
         <Input value={headline} onChange={(e) => setHeadline(e.target.value)} maxLength={200} placeholder="Headline, e.g. HR Business Partner" className={field} />
-        <Input value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="Target roles, e.g. HR Business Partner (used by Discover)" className={field} />
+        <Input value={roles} onChange={(e) => setRoles(e.target.value)} placeholder="Target roles (optional, searched first)" className={field} />
         <Input value={locations} onChange={(e) => setLocations(e.target.value)} placeholder="Locations, e.g. Austin TX, Remote" className={field} />
       </div>
       <div className="flex items-center justify-between">

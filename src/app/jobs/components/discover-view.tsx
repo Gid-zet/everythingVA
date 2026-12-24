@@ -4,13 +4,16 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { Bookmark, ChevronDown, ExternalLink, Loader2, Radar, Settings2, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { searchRoles } from "@/lib/jobs/sources";
 import type { Discovery, JobsStore } from "./store";
 import { CompanyMark, MatchRing, daysAgo } from "./jobs-app";
 import { GlassCheckboxField } from "@/components/glass/fields";
 
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 
-const SOURCE_INFO: { key: "boards" | "remotive" | "adzuna" | "usajobs"; label: string; hint: string }[] = [
+const SOURCE_INFO: { key: "alerts" | "posts" | "boards" | "remotive" | "adzuna" | "usajobs"; label: string; hint: string }[] = [
+  { key: "alerts", label: "Job-alert emails", hint: "a mailbox in Mail, then turn on alerts in LinkedIn, Indeed…" },
+  { key: "posts", label: "Public social posts", hint: "a web search key (TAVILY_API_KEY)" },
   { key: "boards", label: "Company job boards", hint: "Greenhouse, Lever, Ashby via your web search key (TAVILY_API_KEY)" },
   { key: "remotive", label: "Remotive", hint: "Remote jobs, daily (no key needed)" },
   { key: "adzuna", label: "Adzuna", hint: "ADZUNA_APP_ID + ADZUNA_APP_KEY" },
@@ -26,7 +29,10 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
   const [openId, setOpenId] = React.useState<string | null>(null);
   const [minScore, setMinScore] = React.useState(0);
   const reduce = useReducedMotion();
-  const roles = profile?.targetRoles ?? [];
+  const typed = profile?.targetRoles ?? [];
+  const useCv = !!profile?.discoverFromCv && !!profile.hasCv && !!store.data?.aiConfigured;
+  const roles = searchRoles(typed, useCv ? (profile?.cvRoles ?? []) : []);
+  const ready = roles.length > 0 || useCv;
 
   async function run() {
     setRunning(true);
@@ -47,29 +53,29 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
             <Radar className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold">{roles.length ? `Looking for ${roles.join(", ")}` : "Tell Discover what you're looking for"}</p>
+            <p className="text-[14px] font-semibold">{roles.length ? `Looking for ${roles.join(", ")}` : useCv ? "Looking for jobs that fit your CV" : "Tell Discover what you're looking for"}</p>
             <p className="text-[12px] text-muted-foreground">
-              {roles.length
+              {ready
                 ? `${profile?.remoteOnly ? "Remote only" : profile?.locations.length ? profile.locations.join(", ") : "Any location"} · ${profile?.discoverEnabled ? "checks daily" : "daily checks off"}${profile?.lastDiscoveredAt ? ` · last run ${daysAgo(profile.lastDiscoveredAt)}` : ""}`
-                : "Add target roles and locations to your CV profile, then Discover searches every day."}
+                : "Upload your CV or add target roles, then Discover searches every day."}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
             <button onClick={() => setShowSettings((s) => !s)} className={chip} aria-expanded={showSettings}>
               <Settings2 className="size-3.5" /> Settings <ChevronDown className={cn("size-3.5 transition", showSettings && "rotate-180")} />
             </button>
-            {roles.length ? (
+            {ready ? (
               <button disabled={running || !profile?.runsLeft} onClick={run} className="inline-flex items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-[13px] font-semibold text-background hover:opacity-90 disabled:opacity-50">
                 {running ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {running ? "Searching…" : "Find jobs now"}
               </button>
             ) : (
               <button onClick={onEditCv} className="inline-flex items-center gap-1.5 rounded-xl bg-foreground px-3.5 py-2 text-[13px] font-semibold text-background hover:opacity-90">
-                Set target roles
+                Add your CV
               </button>
             )}
           </div>
         </div>
-        {roles.length > 0 && <p className="mt-2 text-[11px] text-muted-foreground">{profile?.runsLeft ?? 0} manual searches left today · nothing is ever applied to automatically</p>}
+        {ready && <p className="mt-2 text-[11px] text-muted-foreground">{profile?.runsLeft ?? 0} manual searches left today{useCv && !profile?.cvRoles.length ? " · your CV is read on the next search" : ""} · nothing is ever applied to automatically</p>}
         <AnimatePresence initial={false}>
           {showSettings && (
             <motion.div initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
@@ -83,8 +89,20 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
                     <GlassCheckboxField className="size-4 accent-foreground" checked={!!profile?.remoteOnly} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: !!profile?.discoverEnabled, remoteOnly: e.target.checked })} />
                     Remote jobs only
                   </label>
+                  <label className="flex items-center gap-2">
+                    <GlassCheckboxField className="size-4 accent-foreground" checked={!!profile?.discoverFromCv} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: !!profile?.discoverEnabled, remoteOnly: !!profile?.remoteOnly, discoverFromCv: e.target.checked })} />
+                    Also search for roles that fit my CV
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <GlassCheckboxField className="size-4 accent-foreground" checked={!!profile?.discoverFromAlerts} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: !!profile?.discoverEnabled, remoteOnly: !!profile?.remoteOnly, discoverFromAlerts: e.target.checked })} />
+                    Read job-alert emails in my mailbox
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <GlassCheckboxField className="size-4 accent-foreground" checked={!!profile?.discoverFromPosts} onChange={(e) => store.saveDiscoverySettings({ discoverEnabled: !!profile?.discoverEnabled, remoteOnly: !!profile?.remoteOnly, discoverFromPosts: e.target.checked })} />
+                    Look for public hiring posts on LinkedIn, X and Instagram
+                  </label>
                   <button onClick={onEditCv} className="text-[12px] text-muted-foreground underline hover:text-foreground">
-                    Edit target roles and locations
+                    Edit CV, target roles and locations
                   </button>
                 </div>
                 <ul className="space-y-1 text-[12px]">
@@ -130,7 +148,7 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
         <div className="rounded-2xl border border-dashed px-6 py-12 text-center">
           <Radar className="mx-auto size-6 text-muted-foreground/60" />
           <p className="mt-3 text-sm font-medium">No new openings waiting</p>
-          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">New jobs for your target roles appear here every day, scored against your CV. Save the good ones to your pipeline.</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">New jobs that fit your CV and target roles appear here every day, scored against your CV. Save the good ones to your pipeline.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -142,7 +160,7 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
           {shown.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nothing at this match level.</p>}
         </div>
       )}
-      <p className="text-center text-[11px] text-muted-foreground">Listings from Remotive, Adzuna, USAJOBS and company job boards; each links to its original posting.</p>
+      <p className="text-center text-[11px] text-muted-foreground">Listings from Remotive, Adzuna, USAJOBS, company job boards, your job alerts and public posts; each links to its original posting.</p>
     </div>
   );
 }
@@ -151,6 +169,7 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
   const detail = store.useDiscovery(open ? d.id : null);
   const [busy, setBusy] = React.useState<"save" | "score" | null>(null);
   const reduce = useReducedMotion();
+  const isPost = d.source.endsWith(" post");
   return (
     <motion.div layout={reduce ? false : "position"} initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="rounded-2xl bg-card ring-1 ring-border">
       <div className="flex items-start gap-3 p-3.5">
@@ -184,6 +203,7 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
               ))}
             </div>
           )}
+          {isPost && <p className="text-[12px] text-muted-foreground">This is a preview of a public post. Check that the employer is real, and never pay to apply.</p>}
           {!detail ? (
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           ) : detail.description ? (
@@ -209,7 +229,7 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
         >
           {busy === "save" ? <Loader2 className="size-3.5 animate-spin" /> : <Bookmark className="size-3.5" />} Save
         </button>
-        {d.matchScore == null && (
+        {d.matchScore == null && !isPost && !d.source.endsWith(" alert") && (
           <button
             disabled={!!busy}
             onClick={async () => {
@@ -223,7 +243,7 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
           </button>
         )}
         <a href={d.url} target="_blank" rel="noreferrer noopener" className={chip}>
-          <ExternalLink className="size-3.5" /> Open posting
+          <ExternalLink className="size-3.5" /> {isPost ? "Open post" : "Open posting"}
         </a>
         <span className="flex-1" />
         <button onClick={() => store.dismissDiscoveries([d.id])} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground">

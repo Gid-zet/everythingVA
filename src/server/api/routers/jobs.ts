@@ -90,11 +90,11 @@ const jobFields = {
 export const jobsRouter = createTRPCRouter({
   overview: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.auth.id;
-    const [jobs, profile, discoveries] = await Promise.all([
+    const [jobs, profile, discoveries, mailbox] = await Promise.all([
       ctx.db.jobApplication.findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, take: 1000, select: jobSelect }),
       ctx.db.jobProfile.findUnique({
         where: { userId },
-        select: { resumeName: true, headline: true, targetRoles: true, locations: true, updatedAt: true, resumeText: true, discoverEnabled: true, remoteOnly: true, lastDiscoveredAt: true, discoverDay: true, discoverRuns: true },
+        select: { resumeName: true, headline: true, targetRoles: true, locations: true, updatedAt: true, resumeText: true, discoverEnabled: true, remoteOnly: true, lastDiscoveredAt: true, discoverDay: true, discoverRuns: true, discoverFromCv: true, discoverFromAlerts: true, discoverFromPosts: true, cvRoles: true },
       }),
       ctx.db.jobDiscovery.findMany({
         where: { userId, status: "new" },
@@ -102,6 +102,7 @@ export const jobsRouter = createTRPCRouter({
         take: 200,
         select: { id: true, url: true, source: true, title: true, company: true, location: true, workMode: true, salary: true, postedAt: true, closesAt: true, matchScore: true, matchSummary: true, keywordsMatched: true, keywordsMissing: true, createdAt: true },
       }),
+      ctx.db.account.findFirst({ where: { userId }, select: { id: true } }),
     ]);
     return {
       jobs,
@@ -115,7 +116,7 @@ export const jobsRouter = createTRPCRouter({
           }
         : null,
       discoveries,
-      sources: discoverySources(),
+      sources: { ...discoverySources(), alerts: !!mailbox && isAiConfigured() },
       aiConfigured: isAiConfigured(),
     };
   }),
@@ -124,7 +125,13 @@ export const jobsRouter = createTRPCRouter({
 
   saveProfile: protectedProcedure
     .input(z.object({ resumeText: str(60_000), resumeName: optStr(200), headline: optStr(200), targetRoles: list(15), locations: list(15) }))
-    .mutation(({ ctx, input }) => ctx.db.jobProfile.upsert({ where: { userId: ctx.auth.id }, create: { userId: ctx.auth.id, ...input }, update: input, select: { userId: true } })),
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.auth.id;
+      const old = await ctx.db.jobProfile.findUnique({ where: { userId }, select: { resumeText: true } });
+      // A changed CV is read again on the next search.
+      const reread = old && old.resumeText !== input.resumeText ? { cvRoles: [], cvSkills: [], cvReadAt: null } : {};
+      return ctx.db.jobProfile.upsert({ where: { userId }, create: { userId, ...input }, update: { ...input, ...reread }, select: { userId: true } });
+    }),
 
   fetchPosting: protectedProcedure.input(z.object({ url: z.string().trim().url().max(1000) })).mutation(({ input }) => fetchPosting(input.url)),
 
@@ -271,8 +278,9 @@ export const jobsRouter = createTRPCRouter({
   // ── Discovery ──────────────────────────────────────────────────────────────
   discoverNow: protectedProcedure.mutation(async ({ ctx }) => {
     const userId = ctx.auth.id;
-    const profile = await ctx.db.jobProfile.findUnique({ where: { userId }, select: { discoverDay: true, discoverRuns: true, targetRoles: true } });
-    if (!profile?.targetRoles.length) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add your target roles first (My CV)." });
+    const profile = await ctx.db.jobProfile.findUnique({ where: { userId }, select: { discoverDay: true, discoverRuns: true, targetRoles: true, discoverFromCv: true, resumeText: true } });
+    const canUseCv = !!profile?.discoverFromCv && isAiConfigured() && profile.resumeText.trim().length >= 200;
+    if (!profile || (!profile.targetRoles.length && !canUseCv)) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add your CV or target roles first (My CV)." });
     const used = profile.discoverDay === today() ? profile.discoverRuns : 0;
     if (used >= MANUAL_RUNS_PER_DAY) throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "You've searched 3 times today. New jobs also arrive automatically every day." });
     await ctx.db.jobProfile.update({ where: { userId }, data: { discoverDay: today(), discoverRuns: used + 1 } });
@@ -290,7 +298,7 @@ export const jobsRouter = createTRPCRouter({
     const profile = await requireCv(ctx.db, ctx.auth.id);
     const d = await ctx.db.jobDiscovery.findFirst({ where: { id: input.id, userId: ctx.auth.id } });
     if (!d) throw new TRPCError({ code: "NOT_FOUND", message: "Not found" });
-    if (!d.description || d.description.length < 150) throw new TRPCError({ code: "BAD_REQUEST", message: "This listing has too little description to score. Open it to read more." });
+    if (!d.description || d.description.length < 150 || d.source.endsWith(" post")) throw new TRPCError({ code: "BAD_REQUEST", message: "This listing has too little detail to score. Save it, then paste the full description from the original." });
     const m = await scoreMatch(profile.resumeText, d);
     return ctx.db.jobDiscovery.update({ where: { id: d.id }, data: { matchScore: m.score, matchSummary: m.summary, keywordsMatched: m.matched, keywordsMissing: m.missing } });
   }),
@@ -331,9 +339,9 @@ export const jobsRouter = createTRPCRouter({
     return { count };
   }),
 
-  saveDiscoverySettings: protectedProcedure.input(z.object({ discoverEnabled: z.boolean(), remoteOnly: z.boolean() })).mutation(async ({ ctx, input }) => {
+  saveDiscoverySettings: protectedProcedure.input(z.object({ discoverEnabled: z.boolean(), remoteOnly: z.boolean(), discoverFromCv: z.boolean().optional(), discoverFromAlerts: z.boolean().optional(), discoverFromPosts: z.boolean().optional() })).mutation(async ({ ctx, input }) => {
     const p = await ctx.db.jobProfile.findUnique({ where: { userId: ctx.auth.id }, select: { userId: true } });
-    if (!p) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add your CV and target roles first." });
+    if (!p) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Add your CV or target roles first." });
     await ctx.db.jobProfile.update({ where: { userId: ctx.auth.id }, data: input });
     return { ok: true };
   }),

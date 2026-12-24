@@ -20,16 +20,16 @@ export const hunterConfigured = () => !!process.env.HUNTER_API_KEY;
 
 /**
  * Search, optionally limited to some sites (Tavily filters natively; Serper and
- * Brave get site: operators).
+ * Brave get site: operators, so "site.com/path" works there; Tavily gets the site).
  */
-export async function searchWeb(q: string, count = 10, onlySites: string[] = []): Promise<SearchHit[]> {
+export async function searchWeb(q: string, count = 10, onlySites: string[] = [], pastMonth = false): Promise<SearchHit[]> {
   const provider = searchProvider();
   if (onlySites.length && provider !== "tavily") q = `${q} (${onlySites.map((d) => `site:${d}`).join(" OR ")})`;
   if (provider === "serper") {
     const res = await fetch("https://google.serper.dev/search", {
       method: "POST",
       headers: { "X-API-KEY": process.env.SERPER_API_KEY!, "Content-Type": "application/json" },
-      body: JSON.stringify({ q, num: count }),
+      body: JSON.stringify({ q, num: count, ...(pastMonth ? { tbs: "qdr:m" } : {}) }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) throw new Error(`Search failed (${res.status})`);
@@ -37,7 +37,7 @@ export async function searchWeb(q: string, count = 10, onlySites: string[] = [])
     return (json.organic ?? []).map((r) => ({ url: r.link, title: r.title ?? "", snippet: r.snippet ?? "" }));
   }
   if (provider === "brave") {
-    const res = await fetch(`https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}`, {
+    const res = await fetch(`https://api.search.brave.com/res/v1/web/search?q=${encodeURIComponent(q)}&count=${count}${pastMonth ? "&freshness=pm" : ""}`, {
       headers: { "X-Subscription-Token": process.env.BRAVE_SEARCH_API_KEY!, Accept: "application/json" },
       signal: AbortSignal.timeout(10_000),
     });
@@ -50,7 +50,7 @@ export async function searchWeb(q: string, count = 10, onlySites: string[] = [])
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.TAVILY_API_KEY}`, "Content-Type": "application/json" },
       // Basic depth costs 1 credit per search.
-      body: JSON.stringify({ query: q, max_results: Math.min(20, count), search_depth: "basic", topic: "general", ...(onlySites.length ? { include_domains: onlySites } : { exclude_domains: TAVILY_EXCLUDE }) }),
+      body: JSON.stringify({ query: q, max_results: Math.min(20, count), search_depth: "basic", topic: "general", ...(pastMonth ? { time_range: "month" } : {}), ...(onlySites.length ? { include_domains: [...new Set(onlySites.map((d) => d.split("/")[0]!))] } : { exclude_domains: TAVILY_EXCLUDE }) }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new Error(`Search failed (${res.status})`);

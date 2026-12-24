@@ -45,7 +45,7 @@ export type JobsStore = {
   saveDiscovery: (id: string) => Promise<Job | undefined>;
   dismissDiscoveries: (ids: string[]) => void;
   scoreDiscovery: (id: string) => Promise<void>;
-  saveDiscoverySettings: (input: { discoverEnabled: boolean; remoteOnly: boolean }) => Promise<void>;
+  saveDiscoverySettings: (input: { discoverEnabled: boolean; remoteOnly: boolean; discoverFromCv?: boolean; discoverFromAlerts?: boolean; discoverFromPosts?: boolean }) => Promise<void>;
 };
 
 export const STAGES: { id: Stage; label: string; dot: string; tone: string }[] = [
