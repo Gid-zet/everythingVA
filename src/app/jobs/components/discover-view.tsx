@@ -11,10 +11,11 @@ import { GlassCheckboxField } from "@/components/glass/fields";
 
 const chip = "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium ring-1 ring-border hover:bg-muted disabled:opacity-50";
 
-const SOURCE_INFO: { key: "alerts" | "posts" | "boards" | "remotive" | "adzuna" | "usajobs"; label: string; hint: string }[] = [
+const SOURCE_INFO: { key: "alerts" | "posts" | "boards" | "jobbank" | "remotive" | "adzuna" | "usajobs"; label: string; hint: string }[] = [
   { key: "alerts", label: "Job-alert emails", hint: "a mailbox in Mail, then turn on alerts in LinkedIn, Indeed…" },
   { key: "posts", label: "Public social posts", hint: "a web search key (TAVILY_API_KEY)" },
   { key: "boards", label: "Company job boards", hint: "Greenhouse, Lever, Ashby via your web search key (TAVILY_API_KEY)" },
+  { key: "jobbank", label: "Job Bank Canada", hint: "Canada or a Canadian city to your locations (not for remote only)" },
   { key: "remotive", label: "Remotive", hint: "Remote jobs, daily (no key needed)" },
   { key: "adzuna", label: "Adzuna", hint: "ADZUNA_APP_ID + ADZUNA_APP_KEY" },
   { key: "usajobs", label: "USAJOBS", hint: "USAJOBS_API_KEY + USAJOBS_EMAIL" },
@@ -160,7 +161,7 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
           {shown.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nothing at this match level.</p>}
         </div>
       )}
-      <p className="text-center text-[11px] text-muted-foreground">Listings from Remotive, Adzuna, USAJOBS, company job boards, your job alerts and public posts; each links to its original posting.</p>
+      <p className="text-center text-[11px] text-muted-foreground">Listings from Remotive, Job Bank Canada, Adzuna, USAJOBS, company job boards, your job alerts and public posts; each links to its original posting.</p>
     </div>
   );
 }
@@ -229,7 +230,7 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
         >
           {busy === "save" ? <Loader2 className="size-3.5 animate-spin" /> : <Bookmark className="size-3.5" />} Save
         </button>
-        {d.matchScore == null && !isPost && !d.source.endsWith(" alert") && (
+        {d.matchScore == null && !isPost && !d.source.endsWith(" alert") && d.source !== "Job Bank Canada" && (
           <button
             disabled={!!busy}
             onClick={async () => {

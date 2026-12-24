@@ -23,8 +23,9 @@ Upload your CV, or set **target roles** and **locations**, in My CV. AI reads th
 | Source | What it needs |
 | --- | --- |
 | Company job boards (Greenhouse, Lever, Ashby), found by web search and read via their public APIs | `TAVILY_API_KEY` (or Serper / Brave) |
-| Job-alert emails (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Jobberman, Monster, Reed, Totaljobs) | A mailbox connected in Mail, AI, and alerts switched on at those sites. Up to 5 emails a run, from the last 14 days. |
+| Job-alert emails (LinkedIn, Indeed, Glassdoor, ZipRecruiter, Jobberman, Job Bank Canada, Monster, Reed, Totaljobs) | A mailbox connected in Mail, AI, and alerts switched on at those sites. Up to 5 emails a run, from the last 14 days. |
 | Public hiring posts on LinkedIn, X and Instagram from the past month | A web search key and AI. Only what the search engine shows; coverage is patchy. |
+| Job Bank (Government of Canada), through its public RSS feed | Nothing, but one of your locations must be in Canada. Covers about the last two days, by province. Requests are 5 seconds apart, as its robots.txt asks. Skipped for "remote only". |
 | Remotive (remote jobs) | Nothing. Daily run only, at most 2 calls a run, per Remotive's terms (about 4 calls a day, credit and link back to Remotive). |
 | Adzuna | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, optional `ADZUNA_COUNTRY` (default `us`) |
 | USAJOBS | `USAJOBS_API_KEY` and `USAJOBS_EMAIL` (the email you registered with) |

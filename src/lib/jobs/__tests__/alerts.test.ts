@@ -16,6 +16,7 @@ describe("job-alert emails", () => {
     expect(alertJobUrl("https://gh.linkedin.com/jobs/view/hr-manager-at-acme-4012345678", "LinkedIn")).toBe("https://www.linkedin.com/jobs/view/4012345678");
     expect(alertJobUrl("https://www.linkedin.com/comm/in/someone", "LinkedIn")).toBeNull();
     expect(alertJobUrl("https://uk.indeed.com/rc/clk/dl?jk=0a1b2c3d4e5f6789&amp;from=ja", "Indeed")).toBe("https://uk.indeed.com/viewjob?jk=0a1b2c3d4e5f6789");
+    expect(alertJobUrl("https://on.jobbank.gc.ca/jobsearch/jobposting/50981679;jsessionid=1?source=alert", "Job Bank Canada")).toBe("https://www.jobbank.gc.ca/jobsearch/jobposting/50981679");
     expect(alertJobUrl("https://evil.net/jobs/view/4012345678", "LinkedIn")).toBeNull();
     expect(alertJobUrl("javascript:alert(1)", "Indeed")).toBeNull();
     expect(alertJobUrl("https://www.indeed.com/account/unsubscribe?x=1", "Indeed")).toBeNull();
