@@ -136,7 +136,8 @@ const AskAI = ({ isCollapsed }: { isCollapsed: boolean }) => {
                             )}
                         </div>
                     )}
-                    <SingleAccountPicker label="Asking" className="mb-2" />
+                    {/* Label above the picker: side by side, a narrow sidebar leaves too little room for an address. */}
+                    <SingleAccountPicker label="Asking" className="mb-2 flex-col items-stretch gap-1" />
                     <form onSubmit={handleFormSubmit} className="relative flex w-full">
                         <Input
                             type="text"
