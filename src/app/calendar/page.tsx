@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { connectUrl, reconnectUrl } from "@/lib/connect-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { FestiveToggle } from "@/components/festive-toggle";
 import { ModeToggle } from "@/components/theme-toggle";
 import {
   AgendaDaysToShow,
@@ -452,6 +453,7 @@ export default function CalendarPage() {
                 </option>
               ))}
             </GlassSelectField>
+            <FestiveToggle />
             <ModeToggle />
           </div>
         </header>

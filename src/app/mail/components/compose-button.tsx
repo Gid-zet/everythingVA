@@ -56,11 +56,11 @@ const ComposeButton = ({ isCollapsed = false }: { isCollapsed?: boolean }) => {
     <Drawer open={state.open} onOpenChange={(open) => setState(open ? { open, draft: state.draft } : { open: false })}>
       <DrawerTrigger asChild>
         {isCollapsed ? (
-          <Button size="icon" className="size-9 rounded-lg" aria-label="Compose">
+          <Button size="icon" className="festive-cta size-9 rounded-lg" aria-label="Compose">
             <Pencil className="size-4" />
           </Button>
         ) : (
-          <Button className="h-9 w-full justify-start gap-2 rounded-lg px-3 text-[13px] shadow-xs">
+          <Button className="festive-cta h-9 w-full justify-start gap-2 rounded-lg px-3 text-[13px] shadow-xs">
             <Pencil className="size-4" />
             Compose
           </Button>

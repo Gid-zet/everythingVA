@@ -48,7 +48,7 @@ export function PageBanner({
   wrapTitle?: boolean;
 }) {
   return (
-    <section className={cn("relative mb-6 overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6", className)} style={{ background: BANNER_TONES[tone] }}>
+    <section className={cn("page-banner relative mb-6 overflow-hidden rounded-3xl p-5 text-white shadow-lg sm:p-6", className)} style={{ background: BANNER_TONES[tone] }}>
       <div className="pointer-events-none absolute -right-16 -top-20 size-60 rounded-full bg-white/20 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-24 left-1/4 size-60 rounded-full bg-black/20 blur-3xl" aria-hidden />
       <div className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[radial-gradient(white_1px,transparent_1px)] bg-size-[18px_18px]" aria-hidden />
