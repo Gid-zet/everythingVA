@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { toast } from "@/components/liquid-glass/glass-toast";
 import { Bookmark, ChevronDown, ExternalLink, Loader2, Radar, Settings2, Sparkles, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { canadianProvinces, isJobBank, jobBankSearchUrl } from "@/lib/jobs/jobbank";
 import { searchRoles } from "@/lib/jobs/sources";
 import type { Discovery, JobsStore } from "./store";
 import { CompanyMark, MatchRing, daysAgo } from "./jobs-app";
@@ -15,7 +16,7 @@ const SOURCE_INFO: { key: "alerts" | "posts" | "boards" | "jobbank" | "remotive"
   { key: "alerts", label: "Job-alert emails", hint: "a mailbox in Mail, then turn on alerts in LinkedIn, Indeed…" },
   { key: "posts", label: "Public social posts", hint: "a web search key (TAVILY_API_KEY)" },
   { key: "boards", label: "Company job boards", hint: "Greenhouse, Lever, Ashby via your web search key (TAVILY_API_KEY)" },
-  { key: "jobbank", label: "Job Bank Canada", hint: "Canada or a Canadian city to your locations (not for remote only)" },
+  { key: "jobbank", label: "Job Bank Canada (LMIA jobs only)", hint: "Canada or a Canadian city to your locations (not for remote only)" },
   { key: "remotive", label: "Remotive", hint: "Remote jobs, daily (no key needed)" },
   { key: "adzuna", label: "Adzuna", hint: "ADZUNA_APP_ID + ADZUNA_APP_KEY" },
   { key: "usajobs", label: "USAJOBS", hint: "USAJOBS_API_KEY + USAJOBS_EMAIL" },
@@ -33,6 +34,7 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
   const typed = profile?.targetRoles ?? [];
   const useCv = !!profile?.discoverFromCv && !!profile.hasCv && !!store.data?.aiConfigured;
   const roles = searchRoles(typed, useCv ? (profile?.cvRoles ?? []) : []);
+  const provinces = sources?.jobbank ? canadianProvinces(profile?.locations ?? []) : null;
   const ready = roles.length > 0 || useCv;
 
   async function run() {
@@ -77,6 +79,25 @@ export function DiscoverView({ store, onSaved, onEditCv }: { store: JobsStore; o
           </div>
         </div>
         {ready && <p className="mt-2 text-[11px] text-muted-foreground">{profile?.runsLeft ?? 0} manual searches left today{useCv && !profile?.cvRoles.length ? " · your CV is read on the next search" : ""} · nothing is ever applied to automatically</p>}
+        {provinces && roles.length > 0 && (
+          <div className="mt-2 text-[12px] text-muted-foreground">
+            <p>All LMIA jobs on Job Bank Canada for your roles:</p>
+            <ul className="mt-0.5 space-y-0.5">
+              {roles.map((r) => (
+                <li key={r}>
+                  {r}:{" "}
+                  <a href={jobBankSearchUrl(r, "approved", provinces)} target="_blank" rel="noreferrer noopener" className="underline hover:text-foreground">
+                    approved
+                  </a>
+                  {", "}
+                  <a href={jobBankSearchUrl(r, "requested", provinces)} target="_blank" rel="noreferrer noopener" className="underline hover:text-foreground">
+                    requested
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <AnimatePresence initial={false}>
           {showSettings && (
             <motion.div initial={reduce ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
@@ -205,6 +226,11 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
             </div>
           )}
           {isPost && <p className="text-[12px] text-muted-foreground">This is a preview of a public post. Check that the employer is real, and never pay to apply.</p>}
+          {isJobBank(d.source) && (
+            <p className="text-[12px] text-muted-foreground">
+              {d.source.includes("approved") ? "The employer has an approved LMIA to hire a foreign worker." : "The employer has asked for an LMIA to hire a foreign worker, but it isn't approved yet."} You would still need a work permit.
+            </p>
+          )}
           {!detail ? (
             <Loader2 className="size-4 animate-spin text-muted-foreground" />
           ) : detail.description ? (
@@ -230,7 +256,7 @@ function DiscoveryCard({ d, open, onToggle, store, onSaved }: { d: Discovery; op
         >
           {busy === "save" ? <Loader2 className="size-3.5 animate-spin" /> : <Bookmark className="size-3.5" />} Save
         </button>
-        {d.matchScore == null && !isPost && !d.source.endsWith(" alert") && d.source !== "Job Bank Canada" && (
+        {d.matchScore == null && !isPost && !d.source.endsWith(" alert") && !isJobBank(d.source) && (
           <button
             disabled={!!busy}
             onClick={async () => {

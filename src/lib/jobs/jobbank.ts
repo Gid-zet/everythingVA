@@ -3,6 +3,9 @@
  * RSS feed it offers on its search page (pure; tested). The feed covers about
  * the last two days and filters by province, not city. We only read the feed,
  * never the site's pages.
+ *
+ * Only jobs with a Labour Market Impact Assessment (LMIA) are used: the
+ * employer has permission, or has asked for it, to hire from abroad.
  */
 import { htmlToText } from "../leads/web";
 import type { Found } from "./sources";
@@ -47,15 +50,27 @@ export function canadianProvinces(locations: string[]): string[] | null {
   return all ? [] : codes.size ? [...codes] : null;
 }
 
-export function jobBankFeedUrl(role: string, provinces: string[]) {
-  const qs = new URLSearchParams({ searchstring: role, sort: "M", rows: "100" });
+export type Lmia = "approved" | "requested";
+/** Job Bank's own search filter values. */
+const LMIA_FILTER: Record<Lmia, string> = { approved: "101020", requested: "101010" };
+
+function query(params: Record<string, string>, lmia: Lmia, provinces: string[]) {
+  const qs = new URLSearchParams({ ...params, fskl: LMIA_FILTER[lmia], sort: "M" });
   for (const p of provinces) qs.append("fprov", p);
-  return `https://www.jobbank.gc.ca/jobsearch/feed/jobSearchRSSfeed?${qs}`;
+  return qs;
 }
+
+/** Every recent LMIA job; there are few enough to pick the fitting ones ourselves. */
+export const jobBankFeedUrl = (lmia: Lmia, provinces: string[]) => `https://www.jobbank.gc.ca/jobsearch/feed/jobSearchRSSfeed?${query({ rows: "100" }, lmia, provinces)}`;
+
+/** Job Bank's full LMIA list for a role, for you to open (the feed only has the last two days). */
+export const jobBankSearchUrl = (role: string, lmia: Lmia, provinces: string[]) => `https://www.jobbank.gc.ca/jobsearch/jobsearch?${query({ searchstring: role }, lmia, provinces)}`;
+
+export const isJobBank = (source: string) => source.startsWith("Job Bank Canada (");
 
 const capitalise = (s: string) => s.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 
-export function fromJobBank(xml: string): Found[] {
+export function fromJobBank(xml: string, lmia: Lmia): Found[] {
   return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(([, e = ""]) => {
     const id = e.match(/https:\/\/www\.jobbank\.gc\.ca\/jobsearch\/jobposting\/(\d+)/)?.[1];
     const title = htmlToText(e.match(/<title[^>]*>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/)?.[1] ?? "", 200);
@@ -67,7 +82,7 @@ export function fromJobBank(xml: string): Found[] {
     const posted = new Date(e.match(/<updated>([^<]+)<\/updated>/)?.[1] ?? "");
     return [{
       url: `https://www.jobbank.gc.ca/jobsearch/jobposting/${id}`,
-      source: "Job Bank Canada",
+      source: `Job Bank Canada (LMIA ${lmia})`,
       title: capitalise(title),
       company: field("Employer") ?? "Unknown company",
       location: field("Location"),
