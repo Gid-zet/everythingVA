@@ -15,34 +15,29 @@ type TagInputProps = {
 const TagInput: React.FC<TagInputProps> = ({ suggestions, defaultValues = [], label, onChange, value }) => {
     const [input, setInput] = useState('');
 
-    const options = suggestions.map(suggestion => ({
-        label: (
-            <span className='flex items-center gap-2'>
-                <Avatar name={suggestion} size='25' textSizeRatio={2} round={true} />
-                {suggestion}
-            </span>
-        ), value: suggestion
-    }));
+    // Labels stay plain text: they are saved in drafts and sent as the recipient's
+    // name. The avatar is only drawn on screen, by formatOptionLabel.
+    const typed = input.trim();
+    const addresses = typed && !suggestions.includes(typed) ? [...suggestions, typed] : suggestions;
+    const options = addresses.map((address) => ({ label: address, value: address }));
 
     return <div className="border rounded-md flex items-center">
         <span className='ml-3 text-sm text-gray-500'>{label}</span>
-        <Select<{ label: React.ReactNode, value: string }, true>
+        <Select<{ label: string, value: string }, true>
             value={value}
-            // @ts-ignore
-            onChange={onChange}
+            onChange={(tags) => onChange([...tags])}
             className='w-full flex-1'
             isMulti
             onInputChange={setInput}
             defaultValue={defaultValues}
             placeholder={''}
-            options={input ? options.concat({
-                label: (
-                    <span className='flex items-center gap-2'>
-                        <Avatar name={input} size='25' textSizeRatio={2} round={true} />
-                        {input}
-                    </span>
-                ), value: input
-            }) : options}
+            options={options}
+            formatOptionLabel={({ label }) => (
+                <span className='flex items-center gap-2'>
+                    <Avatar name={label} size='25' textSizeRatio={2} round={true} />
+                    {label}
+                </span>
+            )}
             classNames={{
                 control: () => {
                     return 'border-none! outline-hidden! ring-0! shadow-none! focus:border-none focus:outline-hidden focus:ring-0 focus:shadow-none dark:bg-transparent'
