@@ -8,47 +8,27 @@ import { RefreshCw, Upload } from "lucide-react";
 
 export default function PushCategoriesButton() {
   const { accountId } = useSingleAccount();
+  const utils = api.useUtils();
 
   const pushCategoriesMutation = api.mail.pushCategoriesToEmailProvider.useMutation({
     onSuccess: (data) => {
-      if (data.success) {
-        const labelsMessage = data.labelsCreated 
-          ? `Created ${data.labelsCreated} label${data.labelsCreated !== 1 ? "s" : ""} and `
-          : "";
-        toast.success(
-          `${labelsMessage}Successfully pushed categories as labels to ${data.successCount} email${data.successCount !== 1 ? "s" : ""}.`
-        );
-      } else if (data.needsReauth) {
-        // Show re-auth message prominently
-        const message = data.errors && data.errors[0] 
-          ? data.errors[0]
-          : "Account needs re-authorization. Please re-authorize your email account before pushing categories.";
-        toast.error(message, {
-          duration: 8000, // Show for longer so user can read it
-        });
-        if (data.errors && data.errors.length > 1) {
-          console.error("Additional push errors:", data.errors.slice(1));
-        }
-      } else if (data.needsResync) {
-        // Show re-sync message prominently
-        const message = data.errors && data.errors[0] 
-          ? data.errors[0]
-          : "Emails need to be re-synced. Please sync your emails first to update email IDs, then try pushing categories again.";
-        toast.error(message, {
-          duration: 10000, // Show for longer so user can read it
-        });
-        if (data.errors && data.errors.length > 1) {
-          console.error("Additional push errors:", data.errors.slice(1));
-        }
-      } else {
+      const emails = (n: number) => `${n} email${n !== 1 ? "s" : ""}`;
+      if (data.needsReauth) {
+        toast.error("Reconnect this email account in Accounts, then push your labels again.", { duration: 8000 });
+      } else if (!data.success) {
         toast.warning(
-          `Pushed categories to ${data.successCount} email${data.successCount !== 1 ? "s" : ""}, but ${data.errorCount} failed.`
+          `${emails(data.successCount)} labelled, ${data.errorCount} failed.${data.errors[0] ? ` ${data.errors[0]}` : ""}`,
+          { duration: 10000 },
         );
-        if (data.errors && data.errors.length > 0) {
-          // Log first few errors to console, but don't overwhelm user
-          console.error("Push errors:", data.errors.slice(0, 5));
-        }
+      } else if (data.successCount === 0) {
+        toast.info("No labelled emails to push yet. Run the organizer first.");
+      } else {
+        toast.success(
+          `${data.labels} label${data.labels !== 1 ? "s" : ""} added to ${emails(data.successCount)} in your mailbox.`,
+        );
       }
+      void utils.mail.getThreads.invalidate();
+      void utils.mail.getThreadCounts.invalidate();
     },
     onError: (error) => {
       toast.error(`Failed to push categories: ${error.message}`);

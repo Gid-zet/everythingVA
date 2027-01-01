@@ -6,6 +6,8 @@ interface SyncEmailOrganizationOptions {
   emailProviderId: string;
   status?: EmailStatus | null;
   customLabels?: string[];
+  /** Labels the email had before, so dropped ones are taken off in the mailbox too. */
+  previousLabels?: string[];
 }
 
 /**
@@ -18,6 +20,7 @@ export async function syncEmailOrganizationToProvider({
   emailProviderId,
   status,
   customLabels,
+  previousLabels = [],
 }: SyncEmailOrganizationOptions): Promise<void> {
   const { mail } = await getProviders(accountId, null);
   const ids = [emailProviderId];
@@ -26,7 +29,10 @@ export async function syncEmailOrganizationToProvider({
   if (status === "read" || status === "unread") results.push(await mail.setRead(ids, status === "read"));
   if (status === "archived") results.push(await mail.setArchived(ids, true));
   if (status === "flagged") results.push(await mail.setStarred(ids, true));
-  if (customLabels) results.push(await mail.setLabels(ids, customLabels));
+  if (customLabels) {
+    const removed = previousLabels.filter((l) => !customLabels.includes(l));
+    results.push(await mail.setLabels(ids, customLabels, removed));
+  }
 
   const failed = results.find((r) => r.failed > 0);
   if (failed) throw new Error(failed.firstError ?? "The mail provider rejected the change");
