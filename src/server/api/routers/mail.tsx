@@ -1121,6 +1121,7 @@ export const mailRouter = createTRPCRouter({
       }
 
       const account = await Account.forId(acc.id);
+      const self = { name: acc.name, address: acc.emailAddress };
       await account.sendEmail({
         body: input.body,
         subject: input.subject,
@@ -1128,9 +1129,10 @@ export const mailRouter = createTRPCRouter({
         to: input.to,
         bcc: input.bcc,
         cc: input.cc,
-        replyTo: input.replyTo,
+        // A new message has no thread to take this from, so the client sends it blank.
+        replyTo: input.replyTo.address ? input.replyTo : self,
         // Always send as the connected mailbox, whatever the client claims.
-        from: { name: acc.name, address: acc.emailAddress },
+        from: self,
         inReplyTo: input.inReplyTo,
         attachments,
       });
