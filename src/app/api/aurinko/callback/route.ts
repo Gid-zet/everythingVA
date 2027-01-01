@@ -5,6 +5,9 @@ import { performInitialSync } from "@/lib/sync-actions";
 import { verifyState } from "@/server/security/crypto";
 import { exchangeCode, upsertConnectedAccount } from "@/server/services/accounts";
 
+/** The first sync carries on after the redirect, and needs the time. */
+export const maxDuration = 300;
+
 /** OAuth return from Aurinko. Verifies the signed state before trusting anything. */
 export const GET = async (req: NextRequest) => {
   const done = (params: Record<string, string>) => {
@@ -33,7 +36,7 @@ export const GET = async (req: NextRequest) => {
     const token = await exchangeCode(code);
     const { accountId } = await upsertConnectedAccount(user.id, token);
     waitUntil(
-      performInitialSync(user.id, accountId).catch((error) =>
+      performInitialSync(user.id, accountId, { budgetMs: 200_000 }).catch((error) =>
         console.error(`Initial sync failed for ${accountId}:`, (error as Error).message),
       ),
     );

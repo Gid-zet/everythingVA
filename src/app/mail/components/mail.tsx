@@ -26,6 +26,7 @@ import ComposeButton from "./compose-button";
 import SidebarFooter from "./sidebar-footer";
 import { BulkUnsubscribe } from "./bulk-unsubscribe";
 import { useSingleAccount, SingleAccountPicker } from "../use-single-account";
+import { labelOfTab } from "@/lib/mail-labels";
 import { useBackgroundSync } from "../use-background-sync";
 
 interface MailProps {
@@ -57,7 +58,8 @@ export function Mail({
     if (t === "accounts" || t === "drafts") setTab(t);
   }, [setTab]);
   const tabTitle =
-    tab === "drafts"
+    labelOfTab(tab) ??
+    (tab === "drafts"
       ? "Drafts"
       : tab === "sent"
         ? "Sent"
@@ -71,7 +73,7 @@ export function Mail({
                 ? "Spam"
                 : accountId === "all"
                   ? "All inboxes"
-                  : "Inbox";
+                  : "Inbox");
   // Snoozed and Trash are single lists; the others split active / archived.
   const hasArchiveSplit = tab === "inbox" || tab === "sent" || tab === "drafts";
 
@@ -226,7 +228,7 @@ export function Mail({
               }}
             >
               <div className="flex h-[52px] items-center border-b px-4">
-                <h1 className="text-[15px] font-semibold tracking-tight">
+                <h1 className="min-w-0 truncate text-[15px] font-semibold tracking-tight">
                   {tabTitle}
                 </h1>
                 {hasArchiveSplit && (

@@ -13,15 +13,19 @@ import {
   Trash2,
   MailMinus,
   Star,
-  ShieldAlert, Briefcase, GraduationCap, Landmark, ListTodo, Magnet } from "lucide-react";
+  ShieldAlert, Briefcase, GraduationCap, Landmark, ListTodo, Magnet, Tag } from "lucide-react";
 
 import { useLocalStorage } from "usehooks-ts";
+import { labelTab } from "@/lib/mail-labels";
 import { api } from "@/trpc/react";
 
 type Props = { isCollapsed: boolean };
 
 const fmt = (n?: number) =>
   n === undefined || n === 0 ? undefined : n > 999 ? "999+" : String(n);
+
+/** Labels shown before "Show all". */
+const FEW_LABELS = 6;
 
 const SideBar = ({ isCollapsed }: Props) => {
   const [tab] = useLocalStorage("normalhuman-tab", "inbox");
@@ -32,6 +36,11 @@ const SideBar = ({ isCollapsed }: Props) => {
     { accountId },
     { enabled: !!accountId, refetchInterval: 60_000, refetchOnWindowFocus: true },
   );
+
+  const [showAll, setShowAll] = React.useState(false);
+  const labels = counts?.labels ?? [];
+  // The open label always shows, even when it is far down the list.
+  const shownLabels = showAll ? labels : labels.filter((l, i) => i < FEW_LABELS || tab === labelTab(l.name));
 
   return (
     <>
@@ -48,6 +57,32 @@ const SideBar = ({ isCollapsed }: Props) => {
           { title: "Trash", icon: Trash2, active: tab === "trash" },
         ]}
       />
+      {/* Labels all share one icon, so the collapsed sidebar leaves them out. */}
+      {!isCollapsed && labels.length > 0 && (
+        <div>
+          <Nav
+            isCollapsed={false}
+            heading="Labels"
+            links={shownLabels.map((l) => ({
+              title: l.name,
+              tab: labelTab(l.name),
+              label: fmt(l.count),
+              icon: Tag,
+              active: tab === labelTab(l.name),
+            }))}
+          />
+          {labels.length > FEW_LABELS && (
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+              className="mx-2 h-8 rounded-lg px-2.5 text-[12px] text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {showAll ? "Show fewer" : `Show all ${labels.length} labels`}
+            </button>
+          )}
+        </div>
+      )}
       <Nav
         isCollapsed={isCollapsed}
         heading="Workspace"

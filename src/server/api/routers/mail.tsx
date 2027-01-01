@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 import Account from "@/lib/account";
-import { syncEmailsToDatabase } from "@/lib/sync-to-db";
 import { db } from "@/server/db";
 import { getEmailDetails } from "@/lib/aurinko";
 import type { Prisma } from "@prisma/client";
@@ -13,7 +12,7 @@ import { syncEmailOrganizationToProvider } from "@/lib/provider-email-actions";
 import { getValidToken } from "@/lib/token-refresh";
 import { TRPCError } from "@trpc/server";
 import { getProviders } from "@/server/providers";
-import { dueForSync, scheduleCatchUp } from "@/server/services/mail-sync";
+import { dueForSync, scheduleCatchUp, syncAccountNow } from "@/server/services/mail-sync";
 import {
   setMessagesArchived,
   setMessagesRead,
@@ -22,6 +21,7 @@ import {
   setMessagesTrashed,
   type ProviderResult,
 } from "@/lib/provider-thread-actions";
+import { countLabels, labelOfTab, labelsByThread } from "@/lib/mail-labels";
 import { oneClickUnsubscribe, parseListUnsubscribe } from "@/lib/unsubscribe";
 
 export const authoriseAccountAccess = async (
@@ -126,6 +126,13 @@ const spamFilter = (accountId: AccountScope): Prisma.ThreadWhereInput => ({
   accountId,
   trashedAt: null,
   spamAt: { not: null },
+});
+
+/** Conversations with an organizer label, archived ones included. */
+const labelFilter = (accountId: AccountScope, label: string): Prisma.ThreadWhereInput => ({
+  accountId,
+  emails: { some: { customLabels: { has: label } } },
+  ...visibleFilter(),
 });
 
 const inboxFilter = (accountId: AccountScope): Prisma.ThreadWhereInput => ({
@@ -297,7 +304,10 @@ export const mailRouter = createTRPCRouter({
       const { scope } = await accountScope(input.accountId, ctx.auth.id);
 
       let filter: Prisma.ThreadWhereInput = { accountId: scope };
-      if (input.tab === "inbox") {
+      const label = labelOfTab(input.tab);
+      if (label !== null) {
+        filter = labelFilter(scope, label);
+      } else if (input.tab === "inbox") {
         filter = { ...inboxFilter(scope), done: input.done };
       } else if (input.tab === "sent") {
         filter = { ...sentFilter(scope), done: input.done };
@@ -350,7 +360,14 @@ export const mailRouter = createTRPCRouter({
         threads.pop();
         nextCursor = threads.at(-1)?.id ?? null;
       }
-      return { threads, nextCursor };
+      // A label can sit on any message of the conversation, not just the latest.
+      const labels = labelsByThread(
+        await ctx.db.email.findMany({
+          where: { threadId: { in: threads.map((t) => t.id) }, customLabels: { isEmpty: false } },
+          select: { threadId: true, customLabels: true },
+        }),
+      );
+      return { threads: threads.map((t) => ({ ...t, labels: labels.get(t.id) ?? [] })), nextCursor };
     }),
 
   /** Called while the app is open: background-sync accounts that haven't synced recently. */
@@ -373,7 +390,7 @@ export const mailRouter = createTRPCRouter({
           wakeSnoozedThreads(id).catch((error) => console.error("wakeSnoozedThreads failed:", error)),
         ),
       );
-      const [inbox, unread, drafts, sent, snoozed, starred, spam] = await ctx.db.$transaction([
+      const [inbox, unread, drafts, sent, snoozed, starred, spam, labelled] = await ctx.db.$transaction([
         ctx.db.thread.count({ where: { ...inboxFilter(scope), done: false } }),
         ctx.db.thread.count({ where: { ...inboxFilter(scope), done: false, emails: { some: { status: "unread" } } } }),
         ctx.db.thread.count({ where: draftFilter(scope) }),
@@ -381,8 +398,12 @@ export const mailRouter = createTRPCRouter({
         ctx.db.thread.count({ where: snoozedFilter(scope) }),
         ctx.db.thread.count({ where: starredFilter(scope) }),
         ctx.db.thread.count({ where: spamFilter(scope) }),
+        ctx.db.email.findMany({
+          where: { customLabels: { isEmpty: false }, thread: { accountId: scope, ...visibleFilter() } },
+          select: { threadId: true, customLabels: true },
+        }),
       ]);
-      return { inbox, unread, drafts, sent, snoozed, starred, spam };
+      return { inbox, unread, drafts, sent, snoozed, starred, spam, labels: countLabels(labelled) };
     }),
 
   getThreadById: protectedProcedure
@@ -517,8 +538,7 @@ export const mailRouter = createTRPCRouter({
       if (!account) throw new Error("Invalid token");
 
       try {
-        const acc = await Account.forId(account.id);
-        await acc.syncEmails();
+        await syncAccountNow(account.id);
         return { success: true };
       } catch (error) {
         if (error instanceof Error && error.message === "TOKEN_EXPIRED") {
