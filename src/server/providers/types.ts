@@ -72,8 +72,12 @@ export interface MailProvider {
   setStarred(messageIds: string[], starred: boolean): Promise<BatchResult>;
   setTrashed(messageIds: string[], trashed: boolean): Promise<BatchResult>;
   setSpam(messageIds: string[], spam: boolean): Promise<BatchResult>;
-  /** Replace user labels (Gmail labels / Outlook categories / IMAP keywords). */
-  setLabels(messageIds: string[], labels: string[]): Promise<BatchResult>;
+  /**
+   * Put EVA's labels on messages (Gmail labels / Outlook categories / IMAP keywords).
+   * `labels` is every EVA label the messages should carry, `removed` the ones to take off.
+   * Labels the person added themselves in Gmail or Outlook are kept.
+   */
+  setLabels(messageIds: string[], labels: string[], removed?: string[]): Promise<BatchResult>;
   send(message: OutgoingMessage): Promise<{ id?: string }>;
   getAttachment(messageId: string, attachmentId: string): Promise<Attachment>;
   subscribe(notificationUrl: string): Promise<void>;

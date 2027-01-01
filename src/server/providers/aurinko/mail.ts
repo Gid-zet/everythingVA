@@ -1,6 +1,8 @@
 import "server-only";
 import type { AurinkoClient } from "./http";
 import { forEachLimited } from "./http";
+import { gmailLabels, mergeCategories } from "./labels";
+import { ReauthRequiredError } from "../types";
 import type {
   Attachment,
   BatchResult,
@@ -18,7 +20,8 @@ import type {
  *   POST /email/messages               send (reply threading via inReplyTo/references)
  *   GET  /email/messages/{id}/attachments/{attId}
  *   POST /subscriptions                webhooks
- * The unified API has no trash / star / spam, so those go through Aurinko's
+ * The unified API has no trash / star / spam, and refuses Gmail label names
+ * ("keyword X"), so those go through Aurinko's
  * Direct API passthrough to the native Gmail API (`/direct/gmail/v1/...`) or
  * Microsoft Graph (`/direct/me/...`). Other mailbox types report
  * `unsupported` instead of pretending to succeed.
@@ -49,6 +52,8 @@ export function aurinkoMail(client: AurinkoClient, serviceType: ServiceType | nu
         removeLabelIds: remove,
       }),
     );
+
+  const labelIds = gmailLabels(client);
 
   const graphMove = (ids: string[], destinationId: string) =>
     forEachLimited(ids, (id) => client.post(`/direct/me/messages/${enc(id)}/move`, { destinationId }));
@@ -94,8 +99,43 @@ export function aurinkoMail(client: AurinkoClient, serviceType: ServiceType | nu
       return unsupported();
     },
 
-    async setLabels(ids, labels) {
-      return ids.length ? status(ids, { keywords: labels }) : { ok: 0, failed: 0 };
+    async setLabels(ids, labels, removed = []) {
+      if (!ids.length) return { ok: 0, failed: 0 };
+      if (isGoogle) {
+        let add: string[], remove: string[];
+        try {
+          add = await labelIds.ensure(labels);
+          remove = (await labelIds.find(removed)).filter((id) => !add.includes(id));
+        } catch (error) {
+          if (error instanceof ReauthRequiredError) throw error;
+          return { ok: 0, failed: ids.length, firstError: error instanceof Error ? error.message : String(error) };
+        }
+        if (!add.length && !remove.length) return { ok: ids.length, failed: 0 };
+        if (ids.length === 1) return gmailModify(ids, add, remove);
+        // One request for up to 1,000 messages, which spares Google's per-minute limit.
+        const total: BatchResult = { ok: 0, failed: 0 };
+        for (let i = 0; i < ids.length; i += 1000) {
+          const chunk = ids.slice(i, i + 1000);
+          const r = await forEachLimited([chunk], (c) =>
+            client.post("/direct/gmail/v1/users/me/messages/batchModify", {
+              ids: c,
+              addLabelIds: add,
+              removeLabelIds: remove,
+            }),
+          );
+          if (r.ok) total.ok += chunk.length;
+          else total.failed += chunk.length;
+          total.firstError ??= r.firstError;
+        }
+        return total;
+      }
+      if (isMicrosoft)
+        return forEachLimited(ids, async (id) => {
+          const url = `/direct/me/messages/${enc(id)}`;
+          const { categories } = await client.get<{ categories?: string[] }>(url, { $select: "categories" });
+          await client.patch(url, { categories: mergeCategories(categories ?? [], labels, removed) });
+        });
+      return status(ids, { keywords: labels });
     },
 
     async send(message: OutgoingMessage) {

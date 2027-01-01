@@ -25,3 +25,16 @@ export function labelsByThread(rows: Row[]): Map<string, string[]> {
   for (const row of rows) out.set(row.threadId, [...new Set([...(out.get(row.threadId) ?? []), ...row.customLabels])]);
   return out;
 }
+
+/** Messages grouped by the exact set of labels they need, so each set is sent once. */
+export function groupByLabelSet(rows: { id: string; labels: string[] }[]): { ids: string[]; labels: string[] }[] {
+  const groups = new Map<string, { ids: string[]; labels: string[] }>();
+  for (const row of rows) {
+    const labels = [...new Set(row.labels)].sort();
+    if (!labels.length) continue;
+    const key = JSON.stringify(labels);
+    if (!groups.has(key)) groups.set(key, { ids: [], labels });
+    groups.get(key)!.ids.push(row.id);
+  }
+  return [...groups.values()];
+}

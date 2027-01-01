@@ -293,7 +293,7 @@ export async function undoRun(accountId: string, runId: string) {
     try {
       if (a.type === "LABEL" && a.label && email) {
         const labels = email.customLabels.filter((l) => l !== a.label);
-        await mail.setLabels([run.messageId], labels);
+        await mail.setLabels([run.messageId], labels, [a.label]);
         await db.email.update({ where: { id: run.messageId }, data: { customLabels: labels, categoryId: null } });
       } else if (a.type === "ARCHIVE") {
         await mail.setArchived(threadMessageIds, false);
