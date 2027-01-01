@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { ensureMailWebhook, syncAccountNow } from "@/server/services/mail-sync";
+import { ensureMailWebhook, syncAccountNow, syncMessage, type SyncResult } from "@/server/services/mail-sync";
 import { performInitialSync } from "@/lib/sync-actions";
 import { SERVICE_LABELS, toServiceType } from "@/server/providers";
 import { checkAccountHealth, disconnectAccount } from "@/server/services/accounts";
@@ -52,20 +52,20 @@ export const accountsRouter = createTRPCRouter({
         throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Reconnect this account first." });
       }
       try {
+        let result: SyncResult;
         if (!row.nextDeltaToken) {
-          await performInitialSync(ctx.auth.id, row.id);
+          result = await performInitialSync(ctx.auth.id, row.id);
         } else {
           await ensureMailWebhook(row.id).catch((e) => console.warn("Webhook repair failed:", (e as Error).message));
-          await syncAccountNow(row.id, { neverSynced: !row.lastSyncedAt });
+          result = await syncAccountNow(row.id, { neverSynced: !row.lastSyncedAt });
           await syncCalendarList(row.id, ctx.auth.id).catch(() => undefined);
         }
-        return { ok: true };
+        return { done: result === "done", message: syncMessage(result) };
       } catch (error) {
         const message = error instanceof Error ? error.message : "Sync failed";
         if (message === "TOKEN_EXPIRED") {
           throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Access expired. Reconnect this account." });
         }
-        await ctx.db.account.update({ where: { id: row.id }, data: { status: "error", statusMessage: message.slice(0, 300) } });
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message });
       }
     }),

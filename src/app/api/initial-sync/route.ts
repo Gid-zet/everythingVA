@@ -18,8 +18,8 @@ export const POST = async (req: NextRequest) => {
     if (!accountId)
       return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 });
 
-    const result = await performInitialSync(userId, accountId);
-    return NextResponse.json(result, { status: 200 });
+    const result = await performInitialSync(userId, accountId, { budgetMs: 200_000 });
+    return NextResponse.json({ success: true, result }, { status: 200 });
   } catch (error) {
     console.error("Initial sync error:", error);
     if (error instanceof Error) {

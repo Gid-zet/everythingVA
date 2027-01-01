@@ -112,6 +112,7 @@ export async function upsertConnectedAccount(userId: string, token: Awaited<Retu
     name: info.name,
     status: "syncing" as const,
     statusMessage: null,
+    lastSyncedAt: null, // free for the first sync to claim (see mail-sync.ts)
   };
 
   if (existingById) {

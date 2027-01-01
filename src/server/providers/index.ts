@@ -26,7 +26,11 @@ export async function markNeedsReauth(accountId: string, message?: string) {
 
 export async function markHealthy(accountId: string) {
   await db.account
-    .update({ where: { id: accountId }, data: { status: "active", statusMessage: null, lastSyncedAt: new Date() } })
+    // A running mail sync owns these fields until it finishes (see mail-sync.ts).
+    .updateMany({
+      where: { id: accountId, status: { not: "syncing" } },
+      data: { status: "active", statusMessage: null, lastSyncedAt: new Date() },
+    })
     .catch(() => undefined);
 }
 

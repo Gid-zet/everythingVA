@@ -1,9 +1,10 @@
 import { NextRequest } from "next/server";
 import crypto from "crypto";
-import axios from "axios";
-import Account from "@/lib/account";
 import { db } from "@/server/db";
+import { syncAccountNow } from "@/server/services/mail-sync";
 import { waitUntil } from "@vercel/functions";
+
+export const maxDuration = 60;
 
 const AURINKO_SIGNING_SECRET = process.env.AURINKO_SIGNING_SECRET;
 
@@ -82,9 +83,9 @@ export const POST = async (req: NextRequest) => {
   }
 
   waitUntil(
-    Account.forId(account.id)
-      .then((acc) => acc.syncEmails())
-      .catch((error) => console.error(`Webhook sync failed for ${account.id}:`, (error as Error).message)),
+    syncAccountNow(account.id).catch((error) =>
+      console.error(`Webhook sync failed for ${account.id}:`, (error as Error).message),
+    ),
   );
 
   return new Response(null, { status: 200 });

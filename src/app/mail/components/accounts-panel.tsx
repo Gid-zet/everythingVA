@@ -94,7 +94,7 @@ export function AccountsPanel() {
     void utils.calendar.overview.invalidate();
   };
   const resync = api.accounts.resync.useMutation({
-    onSuccess: () => toast.success("Synced"),
+    onSuccess: (r) => (r.done ? toast.success("Synced") : toast(r.message ?? "Still syncing")),
     onError: (e) => toast.error(e.message),
     onSettled: refresh,
   });
@@ -135,7 +135,7 @@ export function AccountsPanel() {
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
                     <span>{a.providerLabel}</span>
                     <StatusBadge status={a.status} />
-                    {a.lastSyncedAt && <span>Synced {formatDistanceToNowStrict(new Date(a.lastSyncedAt), { addSuffix: true })}</span>}
+                    {a.lastSyncedAt && a.status === "active" && <span>Synced {formatDistanceToNowStrict(new Date(a.lastSyncedAt), { addSuffix: true })}</span>}
                   </p>
                   {a.statusMessage && a.status !== "active" && (
                     <p className="mt-1 text-[12px] text-muted-foreground">{a.statusMessage}</p>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { Star } from "lucide-react";
+import { labelOfTab } from "@/lib/mail-labels";
 import { cn } from "@/lib/utils";
 import { useThread } from "@/app/mail/use-thread";
 import useVim from "./kbar/use-vim";
@@ -114,7 +115,9 @@ export function ThreadList() {
                   ? "Trash is empty"
                   : tab === "inbox"
                     ? "You're all caught up"
-                    : `No ${tab} yet`}
+                    : labelOfTab(tab)
+                      ? `Nothing labelled “${labelOfTab(tab)}”`
+                      : `No ${tab} yet`}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {mode === "done"
@@ -123,7 +126,9 @@ export function ThreadList() {
                 ? "Press H on a thread to snooze it until later."
                 : mode === "trash"
                   ? "Threads you delete land here."
-                  : "New mail will show up here automatically."}
+                  : labelOfTab(tab)
+                    ? "Mail shows up here when an organizer rule adds this label."
+                    : "New mail will show up here automatically."}
           </p>
         </div>
       </div>
@@ -246,6 +251,22 @@ export function ThreadList() {
                         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                           {plain(last?.bodySnippet)}
                         </p>
+                        {item.labels.length > 0 && (
+                          <p className="mt-1 flex min-w-0 items-center gap-1" title={item.labels.join(", ")}>
+                            <span className="sr-only">Labels:</span>
+                            {item.labels.slice(0, 2).map((label) => (
+                              <span
+                                key={label}
+                                className="min-w-0 truncate rounded-md bg-brand-soft px-1.5 py-px text-[11px] font-medium text-brand"
+                              >
+                                {label}
+                              </span>
+                            ))}
+                            {item.labels.length > 2 && (
+                              <span className="shrink-0 text-[11px] text-muted-foreground">+{item.labels.length - 2}</span>
+                            )}
+                          </p>
+                        )}
                       </div>
 
                       {/* Hover quick actions */}

@@ -11,15 +11,16 @@ import { OramaManager } from "./orama";
 import { embedTexts } from "./embeddings";
 import { turndown } from "./turndown";
 
-async function syncEmailsToDatabase(emails: EmailMessage[], accountId: string) {
+export async function saveEmails(emails: EmailMessage[], accountId: string) {
   console.log(`Syncing ${emails.length} emails to database`);
-
-  // 1. Mail first: it must land even if the AI/search side is down or rate limited.
   for (const [index, email] of emails.entries()) {
     await upsertEmail(email, index, accountId);
   }
+}
 
-  // 2. Search index (embeddings). Best effort.
+/** Search index (embeddings). Best effort: mail must land even if the AI side is down. */
+export async function indexEmails(emails: EmailMessage[], accountId: string) {
+  if (!emails.length) return;
   try {
     const index = new OramaManager(accountId);
     await index.initialize();
@@ -353,4 +354,3 @@ async function upsertAttachment(emailId: string, attachment: EmailAttachment) {
   }
 }
 
-export { syncEmailsToDatabase };

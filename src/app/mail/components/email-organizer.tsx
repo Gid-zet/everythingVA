@@ -335,6 +335,7 @@ function TestPanel({ accountId }: { accountId: string }) {
       toast.success(r.status === "APPLIED" ? "Rule applied" : r.status === "SKIPPED" ? "No rule matched" : "Rule run failed");
       void utils.organizer.invalidate();
       void utils.mail.getThreads.invalidate();
+      void utils.mail.getThreadCounts.invalidate();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Run failed");
     } finally {
@@ -403,6 +404,7 @@ function HistoryPanel({ accountId }: { accountId: string }) {
     onSettled: () => {
       void utils.organizer.invalidate();
       void utils.mail.getThreads.invalidate();
+      void utils.mail.getThreadCounts.invalidate();
     },
   });
   const runs = history.data?.pages.flatMap((p) => p.runs) ?? [];
